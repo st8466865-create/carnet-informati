@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Mon carnet d'informatique</title>
+<meta name="description" content="Apprends à utiliser un ordinateur : fichiers, Word, Excel, internet, email, sécurité." />
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#C9A96B" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<style>
+  html, body { margin: 0; padding: 0; background: #C9A96B; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+    background: #B9A5D9;
+    background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.03) 0px, rgba(0,0,0,0.03) 1px, transparent 1px, transparent 6px);
+    padding: 24px 14px 60px;
+    display: flex;
+    justify-content: center;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  .hand { font-family: Georgia, 'Times New Roman', serif; font-style: italic; }
+  #root { width: 100%; max-width: 480px; }
+  .notebook { width: 100%; background: #F5EFDF; border-radius: 4px;
+    box-shadow: 0 18px 40px rgba(35,25,50,0.35), 0 2px 0 rgba(0,0,0,0.1); position: relative; overflow: hidden; min-height: 660px; }
+  .margin-line { position: absolute; left: 46px; top: 0; bottom: 0; width: 2px; background: #6C3FA0; opacity: 0.55; }
+  .ruled { background-image: repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(38,20,60,0.08) 32px); }
+  .tab-btn { border: none; background: transparent; text-align: left; padding: 12px 16px 2px 58px; font-size: 15.5px;
+    font-weight: 600; color: #2E1A4D; display: flex; align-items: baseline; gap: 10px; width: 100%; }
+  select, input[type=text] { font-family: inherit; border: 2px solid #2E1A4D; border-radius: 8px; padding: 8px 10px; font-size: 14px; background: #fff; color: #2E1A4D; width: 100%; }
+  .flip-card { perspective: 1000px; height: 190px; cursor: pointer; }
+  .flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.5s; transform-style: preserve-3d; }
+  .flip-inner.flipped { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 10px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 18px; text-align: center; }
+  .face.front { background: #fff; border: 2px solid #2E1A4D; }
+  .face.back { background: #2E1A4D; color: #F5EFDF; transform: rotateY(180deg); font-size: 15px; line-height: 1.5; }
+  .choice-btn { border: 2px solid #2E1A4D; background: #fff; border-radius: 8px; padding: 11px 14px; font-size: 14px;
+    font-weight: 600; color: #2E1A4D; text-align: left; width: 100%; line-height: 1.4; }
+  .choice-btn.correct { background: #2F4F3E; border-color: #2F4F3E; color: #fff; }
+  .choice-btn.wrong { background: #C0392B; border-color: #C0392B; color: #fff; }
+  .primary-btn { background: #6C3FA0; color: #fff; border: none; border-radius: 8px; padding: 12px 18px; font-weight: 700; font-size: 15px; }
+  .ghost-btn { background: transparent; border: 2px solid #2E1A4D; color: #2E1A4D; border-radius: 8px; padding: 9px 14px; font-weight: 600; font-size: 13.5px; }
+  .speak-btn { background: #2E1A4D; color: #fff; border: none; border-radius: 50%; width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+  .speak-btn.small { width: 28px; height: 28px; font-size: 12px; }
+  .cat-row { border-bottom: 1px dashed rgba(46,26,77,0.2); }
+  .cat-actions { padding: 0 16px 12px 58px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .stamp { width: 40px; height: 40px; border-radius: 50%; border: 2.5px solid #2F4F3E; display: flex; align-items: center;
+    justify-content: center; font-weight: 700; font-size: 12px; color: #2F4F3E; transform: rotate(-8deg); flex-shrink: 0; }
+  .stamp.low { border-color: #C0392B; color: #C0392B; }
+  .search-results { margin-top: 8px; max-height: 160px; overflow-y: auto; background: #fff; border: 1.5px solid #2E1A4D; border-radius: 8px; padding: 8px; }
+  .search-row { font-size: 13px; padding: 5px 2px; border-bottom: 1px dashed #ddd; }
+  .search-row:last-child { border-bottom: none; }
+  .step-card { background: #fff; border: 2px solid #2E1A4D; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+  .step-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%;
+    background: #6C3FA0; color: #fff; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-right: 8px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+window.storage = {
+  async get(key) { try { const raw = localStorage.getItem('carnetinfo_' + key); return raw === null ? null : { key, value: raw }; } catch (e) { return null; } },
+  async set(key, value) { try { localStorage.setItem('carnetinfo_' + key, value); return { key, value }; } catch (e) { return null; } },
+};
+</script>
+
+<script>
+// ==========================================================================
+// DONNÉES — Mon carnet d'informatique
+// Chaque catégorie contient des items { term, def }.
+// ==========================================================================
+const CATEGORIES_RAW = {
+  bases: {
+    title: "Les bases de l'ordinateur",
+    intro: "Un ordinateur est composé de plusieurs éléments qui travaillent ensemble : l'écran affiche les images, le clavier et la souris permettent de donner des instructions, et l'unité centrale (le \"cerveau\") traite tout ça. Comprendre ces pièces, c'est la première étape avant d'utiliser n'importe quel logiciel.",
+    items: [
+      ["Souris", "Petit appareil qu'on déplace avec la main pour cliquer et sélectionner à l'écran."],
+      ["Clavier", "Ensemble de touches qui sert à écrire du texte et donner des commandes."],
+      ["Écran", "La partie qui affiche les images, le texte et les fenêtres."],
+      ["Unité centrale", "Le boîtier qui contient le \"cerveau\" de l'ordinateur (processeur, mémoire...)."],
+      ["Ordinateur portable", "Un ordinateur léger et pliable, avec écran et clavier intégrés."],
+      ["Ordinateur de bureau", "Un ordinateur fixe, composé d'une unité centrale et d'un écran séparé."],
+      ["Tablette", "Petit appareil tactile sans clavier physique, qu'on utilise avec les doigts."],
+      ["Smartphone", "Téléphone intelligent qui permet aussi de naviguer sur internet, envoyer des emails, etc."],
+      ["Port USB", "Petite entrée rectangulaire où on branche une clé USB ou un câble."],
+      ["Wifi", "Connexion internet sans fil."],
+      ["Bluetooth", "Technologie sans fil pour connecter un casque, une souris ou un haut-parleur à courte distance."],
+      ["Chargeur", "Câble et prise qui rechargent la batterie de l'appareil."],
+      ["Batterie", "Réserve d'énergie qui permet d'utiliser l'appareil sans être branché."],
+      ["Bouton d'allumage", "Le bouton qu'on appuie pour allumer ou éteindre l'appareil."],
+      ["Webcam", "Petite caméra intégrée ou branchée, utilisée pour les appels vidéo."],
+      ["Haut-parleurs", "Les éléments qui diffusent le son de l'ordinateur."],
+      ["Casque audio", "Accessoire qu'on porte sur les oreilles pour écouter le son en privé."],
+      ["Câble", "Fil qui relie deux appareils, ou un appareil à l'électricité."],
+    ]
+  },
+  bureau: {
+    title: "Le bureau et les fenêtres",
+    intro: "Le \"bureau\" est le premier écran que tu vois en allumant l'ordinateur : c'est comme une table de travail virtuelle. Chaque application que tu ouvres apparaît dans une \"fenêtre\", que tu peux déplacer, agrandir ou réduire, un peu comme une feuille de papier posée sur le bureau.",
+    items: [
+      ["Bureau", "L'écran principal qui apparaît après l'allumage, avec les icônes et le fond d'écran."],
+      ["Icône", "Petit dessin qui représente un fichier, un dossier ou une application."],
+      ["Barre des tâches", "La bande en bas (ou en haut) de l'écran qui montre les applications ouvertes."],
+      ["Fenêtre", "Le cadre rectangulaire dans lequel s'affiche une application ou un dossier."],
+      ["Réduire", "Cacher temporairement une fenêtre sans la fermer, elle reste dans la barre des tâches."],
+      ["Agrandir", "Faire occuper à une fenêtre tout l'écran."],
+      ["Fermer", "Quitter complètement une fenêtre ou une application (souvent le bouton \"X\")."],
+      ["Curseur", "La flèche ou le trait qui bouge à l'écran quand tu déplaces la souris ou le doigt."],
+      ["Double-clic", "Cliquer deux fois rapidement, souvent pour ouvrir un fichier ou une application."],
+      ["Clic droit", "Cliquer avec le bouton droit de la souris pour afficher un menu d'options."],
+      ["Glisser-déposer", "Cliquer sur un élément, le déplacer sans lâcher, puis le relâcher ailleurs."],
+      ["Fond d'écran", "L'image de fond affichée sur le bureau."],
+      ["Menu Démarrer", "Le bouton (souvent en bas à gauche) qui ouvre la liste des applications."],
+      ["Onglet", "Une des pages ouvertes côte à côte dans une même fenêtre, surtout dans un navigateur."],
+      ["Capture d'écran", "Une photo de ce qui s'affiche à l'écran à un instant donné."],
+      ["Plein écran", "Mode où une application occupe tout l'écran, sans barres autour."],
+    ]
+  },
+  fichiers: {
+    title: "Fichiers et dossiers",
+    intro: "Imagine un classeur physique : les \"dossiers\" sont les chemises qui rangent les documents, et les \"fichiers\" sont les documents eux-mêmes (texte, photo, musique...). Bien organiser ses dossiers permet de retrouver facilement ce qu'on cherche, au lieu de tout mélanger.",
+    items: [
+      ["Fichier", "Un document numérique (texte, photo, musique...) enregistré sur l'ordinateur."],
+      ["Dossier", "Un espace qui range plusieurs fichiers ensemble, comme une chemise cartonnée."],
+      ["Renommer", "Changer le nom d'un fichier ou d'un dossier."],
+      ["Copier", "Dupliquer un fichier pour pouvoir le coller ailleurs, sans supprimer l'original."],
+      ["Coller", "Déposer à un nouvel endroit ce qui a été copié ou coupé."],
+      ["Couper", "Retirer un fichier de son emplacement pour le déplacer ailleurs (avec coller)."],
+      ["Corbeille", "L'endroit où vont les fichiers supprimés, avant leur suppression définitive."],
+      ["Supprimer", "Effacer un fichier ou un dossier."],
+      ["Extension de fichier", "Les lettres après le point dans un nom de fichier (ex : .pdf, .jpg) qui indiquent son type."],
+      ["Format PDF", "Un type de fichier document, souvent utilisé pour l'impression, non modifiable facilement."],
+      ["Compresser", "Réduire la taille d'un ou plusieurs fichiers en les regroupant dans une archive (ZIP)."],
+      ["Décompresser", "Extraire les fichiers originaux d'une archive compressée."],
+      ["Explorateur de fichiers", "L'application qui permet de voir et organiser tous tes fichiers et dossiers."],
+      ["Disque local", "L'espace de stockage principal de l'ordinateur, où tout est enregistré."],
+      ["Taille du fichier", "Le poids d'un fichier, mesuré en Ko, Mo ou Go."],
+      ["Recherche de fichier", "Outil pour retrouver un fichier en tapant son nom."],
+    ]
+  },
+  clavier: {
+    title: "Clavier et raccourcis",
+    intro: "Le clavier ne sert pas qu'à écrire des lettres. Combiné à la touche Ctrl, il permet des \"raccourcis\" qui font gagner beaucoup de temps (copier, coller, annuler...) au lieu de passer par les menus à chaque fois avec la souris.",
+    items: [
+      ["Touche Entrée", "Valide une action ou passe à la ligne suivante dans un texte."],
+      ["Touche Échap", "Annule une action ou ferme une fenêtre/menu en cours (Esc)."],
+      ["Barre d'espace", "La grande touche qui insère un espace entre les mots."],
+      ["Touche Maj", "Permet d'écrire une lettre en majuscule ou un symbole (Shift)."],
+      ["Touche Ctrl", "Touche utilisée avec une autre pour des raccourcis (Ctrl+C, Ctrl+V...)."],
+      ["Touche Suppr", "Efface le caractère ou fichier sélectionné (Delete)."],
+      ["Ctrl+C (copier)", "Raccourci clavier pour copier ce qui est sélectionné."],
+      ["Ctrl+V (coller)", "Raccourci clavier pour coller ce qui a été copié."],
+      ["Ctrl+Z (annuler)", "Raccourci clavier pour annuler la dernière action."],
+      ["Ctrl+S (enregistrer)", "Raccourci clavier pour enregistrer le document en cours."],
+      ["Ctrl+P (imprimer)", "Raccourci clavier pour lancer l'impression."],
+      ["Ctrl+A (tout sélectionner)", "Raccourci clavier pour sélectionner tout le contenu."],
+      ["Flèches directionnelles", "Les 4 touches qui déplacent le curseur haut/bas/gauche/droite."],
+      ["Touche Tab", "Déplace le curseur vers la case ou le champ suivant."],
+      ["Verrouillage majuscule", "Touche qui fait écrire en majuscules en continu (Caps Lock)."],
+      ["Touche Windows", "Ouvre le menu Démarrer (sur PC)."],
+      ["F5 (actualiser)", "Touche qui recharge la page ou le contenu affiché."],
+    ]
+  },
+  word: {
+    title: "Microsoft Word (traitement de texte)",
+    intro: "Word sert à écrire et mettre en forme des documents : lettres, CV, rapports... La barre d'outils en haut te permet de changer l'apparence du texte (police, gras, alignement), pendant que la page blanche en dessous montre ton document tel qu'il sera imprimé.",
+    items: [
+      ["Document", "Un fichier texte créé et modifié avec Word."],
+      ["Police", "Le style d'écriture du texte (ex : Arial, Times New Roman)."],
+      ["Taille de police", "La grosseur des lettres, mesurée en points (ex : 12, 14)."],
+      ["Gras", "Mettre le texte en caractères épais et foncés."],
+      ["Italique", "Mettre le texte penché."],
+      ["Souligné", "Tracer une ligne sous le texte."],
+      ["Alignement", "La position du texte dans la page : gauche, centré, droite ou justifié."],
+      ["Marge", "L'espace vide autour du texte, sur les bords de la page."],
+      ["Paragraphe", "Un bloc de texte qui commence à la ligne."],
+      ["En-tête", "Le texte qui se répète en haut de chaque page (nom, titre...)."],
+      ["Pied de page", "Le texte qui se répète en bas de chaque page (numéro de page...)."],
+      ["Correcteur orthographique", "Outil qui souligne et corrige les fautes d'orthographe."],
+      ["Enregistrer sous", "Sauvegarder une copie du document sous un nouveau nom ou emplacement."],
+      ["Insérer une image", "Ajouter une photo ou un dessin dans le document."],
+      ["Numéro de page", "Le chiffre qui indique la page, souvent en bas ou en haut du document."],
+      ["Liste à puces", "Une liste où chaque ligne commence par un point ou un symbole."],
+      ["Tableau", "Une grille de lignes et colonnes pour organiser des informations."],
+    ]
+  },
+  excel: {
+    title: "Microsoft Excel (tableur)",
+    intro: "Excel organise les données en tableau : chaque case s'appelle une \"cellule\", identifiée par sa colonne (lettre) et sa ligne (chiffre), par exemple B3. On y écrit des nombres, du texte, ou des formules qui font des calculs automatiquement.",
+    items: [
+      ["Cellule", "La petite case où on écrit une donnée, à l'intersection d'une ligne et d'une colonne."],
+      ["Ligne", "Une rangée horizontale de cellules, numérotée (1, 2, 3...)."],
+      ["Colonne", "Une rangée verticale de cellules, nommée par une lettre (A, B, C...)."],
+      ["Feuille de calcul", "Une page de travail dans Excel, contenant un tableau de cellules."],
+      ["Classeur", "Le fichier Excel complet, qui peut contenir plusieurs feuilles."],
+      ["Formule", "Une instruction qui commence par \"=\" pour calculer automatiquement (ex : =A1+B1)."],
+      ["Somme automatique", "Fonction qui additionne rapidement une série de cellules."],
+      ["Graphique", "Une représentation visuelle des données (barres, courbes, camembert...)."],
+      ["Tri", "Ranger les données par ordre (alphabétique, croissant, décroissant)."],
+      ["Filtre", "Outil pour n'afficher que certaines données selon un critère."],
+      ["Fusionner des cellules", "Regrouper plusieurs cellules en une seule, plus grande."],
+      ["Référence de cellule", "Le nom d'une cellule, comme A1 ou C5, utilisé dans les formules."],
+      ["Fonction", "Une opération préprogrammée (SOMME, MOYENNE, SI...) utilisée dans une formule."],
+      ["Largeur de colonne", "La taille horizontale d'une colonne, modifiable selon le contenu."],
+    ]
+  },
+  internet: {
+    title: "Internet et navigateur",
+    intro: "Pour aller sur internet, on utilise un \"navigateur\" (Chrome, Safari...). Chaque site a sa propre adresse (URL), qu'on tape en haut de la fenêtre. On peut ouvrir plusieurs sites en même temps grâce aux \"onglets\", comme plusieurs pages d'un même livre.",
+    items: [
+      ["Navigateur", "L'application utilisée pour aller sur internet (Chrome, Safari, Firefox...)."],
+      ["Moteur de recherche", "Un site (comme Google) qui aide à trouver des informations sur internet."],
+      ["Site web", "Un ensemble de pages consultables sur internet, avec sa propre adresse."],
+      ["URL", "L'adresse unique d'une page web, tapée dans la barre du navigateur."],
+      ["Lien", "Un texte ou une image cliquable qui amène vers une autre page."],
+      ["Favori", "Un site enregistré pour le retrouver rapidement plus tard."],
+      ["Historique", "La liste des pages visitées récemment."],
+      ["Télécharger", "Enregistrer un fichier depuis internet vers ton appareil."],
+      ["Page d'accueil", "La première page qui s'affiche à l'ouverture du navigateur."],
+      ["Actualiser", "Recharger une page pour voir ses dernières mises à jour."],
+      ["Connexion internet", "Le lien qui permet à ton appareil d'accéder à internet (wifi ou données)."],
+      ["Mode privé (navigation privée)", "Mode de navigation qui ne garde pas l'historique après la fermeture."],
+      ["Publicité en ligne", "Une annonce affichée sur un site web."],
+      ["Cookies", "Petits fichiers qu'un site enregistre pour se souvenir de tes préférences."],
+    ]
+  },
+  email: {
+    title: "Email et messagerie",
+    intro: "Un email fonctionne comme une lettre postale numérique : il a un expéditeur, un destinataire (l'adresse email), un objet (le sujet), et un contenu. On peut aussi y joindre des fichiers, comme on glisserait une photo dans une enveloppe.",
+    items: [
+      ["Adresse email", "L'identifiant unique pour envoyer et recevoir des emails (ex : nom@exemple.com)."],
+      ["Boîte de réception", "L'endroit où arrivent les nouveaux emails reçus."],
+      ["Envoyer", "Transmettre un email à un ou plusieurs destinataires."],
+      ["Répondre", "Envoyer une réponse directement à l'expéditeur d'un email."],
+      ["Transférer", "Renvoyer un email reçu à une autre personne."],
+      ["Pièce jointe", "Un fichier (photo, document...) ajouté à un email."],
+      ["Objet", "Le titre court qui résume le sujet de l'email."],
+      ["Spam (courrier indésirable)", "Des emails non désirés, souvent publicitaires ou frauduleux."],
+      ["Brouillon", "Un email commencé mais pas encore envoyé."],
+      ["Copie carbone (CC)", "Ajouter d'autres destinataires visibles par tous."],
+      ["Contact", "Une personne enregistrée dans ton carnet d'adresses email."],
+      ["Signature email", "Un texte automatique ajouté à la fin de chaque email envoyé."],
+      ["Message non lu", "Un email reçu que tu n'as pas encore ouvert."],
+    ]
+  },
+  securite: {
+    title: "Sécurité informatique",
+    intro: "Sur internet, il faut protéger ses informations comme on protège sa maison : un bon mot de passe, c'est une porte solide ; l'antivirus, c'est un gardien qui surveille les intrus ; et il faut se méfier des liens ou messages qui semblent trop beaux ou suspects.",
+    items: [
+      ["Mot de passe", "Un code secret qui protège l'accès à un compte."],
+      ["Mot de passe fort", "Un mot de passe long, avec chiffres, lettres et symboles, difficile à deviner."],
+      ["Antivirus", "Un logiciel qui protège l'ordinateur contre les virus."],
+      ["Virus informatique", "Un programme malveillant qui peut endommager ou voler des données."],
+      ["Mise à jour", "Une nouvelle version d'un logiciel, souvent pour corriger des failles ou bugs."],
+      ["Pare-feu", "Un système qui bloque les accès non autorisés à ton appareil."],
+      ["Hameçonnage (phishing)", "Une arnaque qui imite un site connu pour voler tes informations."],
+      ["Données personnelles", "Les informations qui t'identifient (nom, adresse, numéro...)."],
+      ["Verrouillage d'écran", "Un code ou une empreinte qui protège l'accès à l'appareil."],
+      ["Sauvegarde", "Une copie de sécurité de tes fichiers, au cas où l'original serait perdu."],
+      ["Vérification en deux étapes", "Une sécurité supplémentaire qui demande un code en plus du mot de passe."],
+      ["Lien suspect", "Un lien qui semble dangereux ou trompeur, à ne pas cliquer."],
+      ["Vie privée en ligne", "La protection de tes informations personnelles sur internet."],
+    ]
+  },
+  stockage: {
+    title: "Stockage et mémoire",
+    intro: "Tes fichiers doivent être rangés quelque part : sur le disque dur de l'ordinateur, sur une clé USB transportable, ou dans le \"cloud\" (un stockage en ligne accessible de partout). Chaque option a sa capacité, mesurée en giga-octets (Go).",
+    items: [
+      ["Clé USB", "Petit appareil de stockage portable qu'on branche sur un port USB."],
+      ["Disque dur", "Le composant qui stocke tous les fichiers de l'ordinateur, même éteint."],
+      ["Mémoire vive (RAM)", "La mémoire rapide et temporaire utilisée pendant que l'ordinateur fonctionne."],
+      ["Cloud (nuage)", "Un espace de stockage en ligne, accessible depuis plusieurs appareils."],
+      ["Carte mémoire", "Petite carte de stockage utilisée dans les appareils photo ou téléphones."],
+      ["Espace disque", "La quantité de mémoire encore disponible sur l'appareil."],
+      ["Synchronisation", "Mettre à jour automatiquement les mêmes fichiers sur plusieurs appareils."],
+      ["Formater", "Effacer complètement un support de stockage pour le préparer à un nouvel usage."],
+      ["Disque dur externe", "Un disque dur portable qu'on branche pour stocker plus de fichiers."],
+      ["Giga-octet (Go)", "Une unité de mesure de la taille des fichiers ou de la mémoire."],
+      ["Espace libre", "La mémoire encore disponible, non utilisée."],
+    ]
+  },
+  depannage: {
+    title: "Dépannage de base",
+    intro: "La plupart des petits problèmes se règlent avec les mêmes réflexes de base : redémarrer, vérifier la connexion, ou fermer un programme qui bloque. Pas besoin d'être expert pour résoudre les pannes les plus courantes.",
+    items: [
+      ["Redémarrer", "Éteindre puis rallumer l'appareil, souvent pour corriger un problème."],
+      ["Ordinateur lent", "Quand l'appareil met du temps à réagir, souvent car trop de programmes sont ouverts."],
+      ["Écran bleu", "Une erreur grave qui affiche un écran bleu et force un redémarrage (Windows)."],
+      ["Wifi ne fonctionne pas", "Problème de connexion, souvent réglé en redémarrant le routeur ou l'appareil."],
+      ["Gestionnaire des tâches", "Outil qui montre les programmes ouverts et permet d'en fermer un qui bloque."],
+      ["Forcer l'arrêt", "Éteindre l'appareil de force quand il ne répond plus."],
+      ["Batterie faible", "Message d'avertissement quand il reste peu d'énergie."],
+      ["Logiciel qui plante", "Une application qui se ferme ou se bloque de façon inattendue."],
+      ["Message d'erreur", "Un texte qui apparaît pour signaler un problème."],
+      ["Espace disque plein", "Quand il n'y a plus de place pour enregistrer de nouveaux fichiers."],
+      ["Assistance technique", "L'aide fournie par un professionnel ou un service client en cas de problème."],
+    ]
+  }
+};
+</script>
+
+<script>
+// ==========================================================================
+// PAS À PAS — petits guides pratiques (équivalent du constructeur de phrases)
+// ==========================================================================
+const GUIDES = [
+  {
+    title: "Enregistrer un document Word",
+    steps: [
+      "Clique sur le menu \"Fichier\" en haut à gauche.",
+      "Choisis \"Enregistrer sous\".",
+      "Donne un nom clair à ton fichier.",
+      "Choisis où le ranger (Documents, Bureau...).",
+      "Clique sur \"Enregistrer\". Astuce : Ctrl+S enregistre plus vite les fois suivantes.",
+    ]
+  },
+  {
+    title: "Copier-coller un texte",
+    steps: [
+      "Sélectionne le texte en cliquant-glissant dessus avec la souris.",
+      "Fais un clic droit puis choisis \"Copier\" (ou Ctrl+C).",
+      "Clique à l'endroit où tu veux le coller.",
+      "Fais un clic droit puis choisis \"Coller\" (ou Ctrl+V).",
+    ]
+  },
+  {
+    title: "Envoyer un email avec pièce jointe",
+    steps: [
+      "Ouvre ta messagerie et clique sur \"Nouveau message\".",
+      "Tape l'adresse email du destinataire.",
+      "Écris un objet clair, puis ton message.",
+      "Clique sur l'icône trombone 📎 pour ajouter un fichier.",
+      "Choisis le fichier sur ton appareil, puis clique sur \"Envoyer\".",
+    ]
+  },
+  {
+    title: "Créer un nouveau dossier",
+    steps: [
+      "Ouvre l'explorateur de fichiers.",
+      "Fais un clic droit dans un espace vide.",
+      "Choisis \"Nouveau\" puis \"Dossier\".",
+      "Tape le nom du dossier et appuie sur Entrée.",
+    ]
+  },
+  {
+    title: "Faire une recherche sur Google",
+    steps: [
+      "Ouvre ton navigateur (Chrome, Safari...).",
+      "Clique dans la barre du haut et tape google.com si besoin.",
+      "Écris ta question ou tes mots-clés dans la barre de recherche.",
+      "Appuie sur Entrée et clique sur le résultat qui t'intéresse.",
+    ]
+  },
+  {
+    title: "Créer un mot de passe fort",
+    steps: [
+      "Utilise au moins 10 caractères.",
+      "Mélange majuscules, minuscules et chiffres.",
+      "Ajoute un symbole si possible (!, ?, #...).",
+      "Évite les infos évidentes (date de naissance, prénom...).",
+      "Utilise un mot de passe différent pour chaque compte important.",
+    ]
+  },
+  {
+    title: "Redémarrer un ordinateur qui bloque",
+    steps: [
+      "Attends quelques secondes, le programme répond parfois avec du retard.",
+      "Si rien ne bouge, maintiens le bouton d'allumage 5-10 secondes pour forcer l'arrêt.",
+      "Attends quelques secondes, puis rallume normalement.",
+      "Si le problème persiste, vérifie les mises à jour disponibles.",
+    ]
+  },
+];
+
+// --------------------------------------------------------------------------
+// Préparation des catégories
+// --------------------------------------------------------------------------
+const CATEGORIES = Object.keys(CATEGORIES_RAW).map((id) => ({
+  id,
+  title: CATEGORIES_RAW[id].title,
+  intro: CATEGORIES_RAW[id].intro || "",
+  items: CATEGORIES_RAW[id].items.map(([term, def]) => ({ term, def })),
+}));
+const ALL_ITEMS = CATEGORIES.flatMap((c) => c.items.map((it) => ({ ...it, cat: c.id })));
+
+// --------------------------------------------------------------------------
+// SCHÉMAS — petits dessins vectoriels (SVG) pour illustrer chaque catégorie.
+// Dessinés à la main en code, donc pas besoin d'internet pour les afficher.
+// --------------------------------------------------------------------------
+const SVG_STYLE = 'stroke="#2E1A4D" stroke-width="3" fill="none"';
+const SVG_TEXT = 'fill="#2E1A4D" font-size="11" font-family="sans-serif"';
+
+const SCHEMAS = {
+  bases: `<svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg">
+    <rect x="70" y="20" width="160" height="100" rx="4" ${SVG_STYLE}/>
+    <rect x="130" y="120" width="40" height="16" ${SVG_STYLE}/>
+    <rect x="105" y="136" width="90" height="8" rx="3" ${SVG_STYLE}/>
+    <text x="150" y="75" text-anchor="middle" ${SVG_TEXT} font-weight="bold">Écran</text>
+    <rect x="60" y="160" width="120" height="22" rx="3" ${SVG_STYLE}/>
+    <text x="120" y="175" text-anchor="middle" ${SVG_TEXT}>Clavier</text>
+    <ellipse cx="230" cy="170" rx="16" ry="20" ${SVG_STYLE}/>
+    <line x1="230" y1="150" x2="230" y2="160" ${SVG_STYLE}/>
+    <text x="230" y="145" text-anchor="middle" ${SVG_TEXT}>Souris</text>
+    <rect x="10" y="150" width="30" height="35" ${SVG_STYLE}/>
+    <text x="25" y="192" text-anchor="middle" ${SVG_TEXT}>Unité</text>
+  </svg>`,
+  bureau: `<svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg">
+    <rect x="15" y="10" width="270" height="170" rx="4" ${SVG_STYLE}/>
+    <rect x="25" y="20" width="18" height="18" ${SVG_STYLE}/>
+    <rect x="50" y="20" width="18" height="18" ${SVG_STYLE}/>
+    <text x="45" y="55" ${SVG_TEXT}>Icônes</text>
+    <rect x="90" y="45" width="140" height="80" rx="3" ${SVG_STYLE}/>
+    <rect x="90" y="45" width="140" height="16" ${SVG_STYLE}/>
+    <text x="160" y="80" text-anchor="middle" ${SVG_TEXT}>Fenêtre</text>
+    <rect x="15" y="150" width="270" height="30" ${SVG_STYLE}/>
+    <text x="150" y="169" text-anchor="middle" ${SVG_TEXT} font-weight="bold">Barre des tâches</text>
+  </svg>`,
+  fichiers: `<svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg">
+    <path d="M100 40 h60 l10 14 h80 v70 h-150 z" ${SVG_STYLE}/>
+    <text x="150" y="90" text-anchor="middle" ${SVG_TEXT} font-weight="bold">Dossier</text>
+    <path d="M60 140 h35 l8 10 v25 h-43 z" ${SVG_STYLE}/>
+    <path d="M140 140 h35 l8 10 v25 h-43 z" ${SVG_STYLE}/>
+    <path d="M220 140 h35 l8 10 v25 h-43 z" ${SVG_STYLE}/>
+    <line x1="150" y1="124" x2="80" y2="140" ${SVG_STYLE}/>
+    <line x1="150" y1="124" x2="160" y2="140" ${SVG_STYLE}/>
+    <line x1="150" y1="124" x2="240" y2="140" ${SVG_STYLE}/>
+    <text x="150" y="185" text-anchor="middle" ${SVG_TEXT}>Fichiers à l'intérieur</text>
+  </svg>`,
+  clavier: `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+    <rect x="15" y="15" width="270" height="140" rx="6" ${SVG_STYLE}/>
+    <rect x="30" y="30" width="35" height="24" ${SVG_STYLE}/>
+    <text x="47" y="47" text-anchor="middle" ${SVG_TEXT}>Ctrl</text>
+    <rect x="90" y="105" width="120" height="24" ${SVG_STYLE}/>
+    <text x="150" y="122" text-anchor="middle" ${SVG_TEXT}>Espace</text>
+    <rect x="225" y="30" width="45" height="24" ${SVG_STYLE}/>
+    <text x="247" y="47" text-anchor="middle" ${SVG_TEXT}>Entrée</text>
+    <rect x="225" y="105" width="45" height="24" ${SVG_STYLE}/>
+    <text x="247" y="122" text-anchor="middle" ${SVG_TEXT}>↑↓←→</text>
+  </svg>`,
+  word: `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+    <rect x="20" y="15" width="260" height="30" ${SVG_STYLE}/>
+    <text x="45" y="35" text-anchor="middle" ${SVG_TEXT} font-weight="bold">B</text>
+    <text x="75" y="35" text-anchor="middle" ${SVG_TEXT} font-style="italic">I</text>
+    <text x="105" y="35" text-anchor="middle" ${SVG_TEXT} text-decoration="underline">S</text>
+    <line x1="130" y1="22" x2="130" y2="38" ${SVG_STYLE}/>
+    <text x="160" y="35" text-anchor="middle" ${SVG_TEXT}>Police ▾</text>
+    <text x="230" y="35" text-anchor="middle" ${SVG_TEXT}>≡ ≡ ≡</text>
+    <rect x="45" y="60" width="210" height="95" ${SVG_STYLE}/>
+    <line x1="60" y1="80" x2="240" y2="80" stroke="#2E1A4D" stroke-width="2"/>
+    <line x1="60" y1="95" x2="240" y2="95" stroke="#2E1A4D" stroke-width="2"/>
+    <line x1="60" y1="110" x2="180" y2="110" stroke="#2E1A4D" stroke-width="2"/>
+    <text x="150" y="140" text-anchor="middle" ${SVG_TEXT}>Page du document</text>
+  </svg>`,
+  excel: `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+    <text x="90" y="18" text-anchor="middle" ${SVG_TEXT}>A</text>
+    <text x="150" y="18" text-anchor="middle" ${SVG_TEXT}>B</text>
+    <text x="210" y="18" text-anchor="middle" ${SVG_TEXT}>C</text>
+    <text x="42" y="48" ${SVG_TEXT}>1</text>
+    <text x="42" y="80" ${SVG_TEXT}>2</text>
+    <text x="42" y="112" ${SVG_TEXT}>3</text>
+    <rect x="60" y="25" width="180" height="100" ${SVG_STYLE}/>
+    <line x1="120" y1="25" x2="120" y2="125" stroke="#2E1A4D" stroke-width="2"/>
+    <line x1="180" y1="25" x2="180" y2="125" stroke="#2E1A4D" stroke-width="2"/>
+    <line x1="60" y1="58" x2="240" y2="58" stroke="#2E1A4D" stroke-width="2"/>
+    <line x1="60" y1="91" x2="240" y2="91" stroke="#2E1A4D" stroke-width="2"/>
+    <rect x="120" y="25" width="60" height="33" fill="#6C3FA0" opacity="0.25"/>
+    <text x="150" y="150" text-anchor="middle" ${SVG_TEXT} font-weight="bold">Cellule B1 sélectionnée</text>
+  </svg>`,
+  internet: `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+    <rect x="20" y="15" width="260" height="140" rx="4" ${SVG_STYLE}/>
+    <rect x="20" y="15" width="80" height="20" ${SVG_STYLE}/>
+    <text x="60" y="30" text-anchor="middle" ${SVG_TEXT}>Onglet</text>
+    <rect x="30" y="42" width="240" height="20" rx="10" ${SVG_STYLE}/>
+    <text x="150" y="57" text-anchor="middle" ${SVG_TEXT}>www.exemple.com</text>
+    <line x1="40" y1="90" x2="260" y2="90" stroke="#2E1A4D" stroke-width="2"/>
+    <line x1="40" y1="105" x2="220" y2="105" stroke="#2E1A4D" stroke-width="2"/>
+    <line x1="40" y1="120" x2="180" y2="120" stroke="#6C3FA0" stroke-width="3"/>
+    <text x="40" y="140" ${SVG_TEXT}>↑ Lien cliquable</text>
+  </svg>`,
+  email: `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+    <rect x="30" y="30" width="240" height="120" rx="4" ${SVG_STYLE}/>
+    <path d="M30 30 l120 80 l120 -80" ${SVG_STYLE}/>
+    <text x="150" y="20" text-anchor="middle" ${SVG_TEXT} font-weight="bold">Objet : Réunion demain</text>
+    <rect x="215" y="95" width="16" height="20" rx="3" ${SVG_STYLE}/>
+    <text x="223" y="130" text-anchor="middle" ${SVG_TEXT}>📎</text>
+  </svg>`,
+  securite: `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+    <rect x="120" y="75" width="60" height="55" rx="6" ${SVG_STYLE}/>
+    <path d="M135 75 v-20 a15 15 0 0 1 30 0 v20" ${SVG_STYLE}/>
+    <circle cx="150" cy="100" r="6" fill="#2E1A4D"/>
+    <text x="150" y="150" text-anchor="middle" ${SVG_TEXT} font-weight="bold">Mot de passe = clé</text>
+    <rect x="40" y="30" width="80" height="10" rx="5" fill="#C0392B"/>
+    <text x="40" y="22" ${SVG_TEXT}>Faible</text>
+    <rect x="180" y="30" width="80" height="10" rx="5" fill="#2F4F3E"/>
+    <text x="180" y="22" ${SVG_TEXT}>Fort</text>
+  </svg>`,
+  stockage: `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+    <rect x="25" y="60" width="20" height="45" rx="3" ${SVG_STYLE}/>
+    <rect x="30" y="50" width="10" height="12" ${SVG_STYLE}/>
+    <text x="35" y="125" text-anchor="middle" ${SVG_TEXT}>Clé USB</text>
+    <rect x="110" y="70" width="80" height="45" rx="4" ${SVG_STYLE}/>
+    <line x1="110" y1="92" x2="190" y2="92" stroke="#2E1A4D" stroke-width="2"/>
+    <text x="150" y="130" text-anchor="middle" ${SVG_TEXT}>Disque dur</text>
+    <path d="M230 100 a18 18 0 0 1 4 -35 a24 24 0 0 1 46 6 a16 16 0 0 1 -4 31 z" ${SVG_STYLE}/>
+    <text x="255" y="130" text-anchor="middle" ${SVG_TEXT}>Cloud</text>
+  </svg>`,
+  depannage: `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+    <rect x="30" y="60" width="70" height="50" rx="6" ${SVG_STYLE}/>
+    <text x="65" y="90" text-anchor="middle" ${SVG_TEXT}>Bloqué</text>
+    <path d="M110 85 h40" ${SVG_STYLE} marker-end="url(#arrow)"/>
+    <rect x="160" y="60" width="70" height="50" rx="6" ${SVG_STYLE}/>
+    <text x="195" y="82" text-anchor="middle" ${SVG_TEXT}>Redé-</text>
+    <text x="195" y="96" text-anchor="middle" ${SVG_TEXT}>marrer</text>
+    <path d="M240 85 h30" ${SVG_STYLE}/>
+    <text x="270" y="90" ${SVG_TEXT}>✓</text>
+  </svg>`,
+};
+
+// --------------------------------------------------------------------------
+// Utilitaires
+// --------------------------------------------------------------------------
+function speak(text) {
+  try {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "fr-FR";
+    utter.rate = 0.95;
+    window.speechSynthesis.speak(utter);
+  } catch (e) {}
+}
+
+function el(tag, attrs, children) {
+  const node = document.createElement(tag);
+  if (attrs) {
+    for (const k in attrs) {
+      if (k === "class") node.className = attrs[k];
+      else if (k === "text") node.textContent = attrs[k];
+      else if (k === "html") node.innerHTML = attrs[k];
+      else if (k.startsWith("on") && typeof attrs[k] === "function") node.addEventListener(k.slice(2), attrs[k]);
+      else node.setAttribute(k, attrs[k]);
+    }
+  }
+  (children || []).forEach((c) => { if (c) node.appendChild(c); });
+  return node;
+}
+
+function speakBtn(text, small) {
+  const b = el("button", { class: "speak-btn" + (small ? " small" : ""), text: "🔊", "aria-label": "Écouter" });
+  b.addEventListener("click", (e) => { e.stopPropagation(); speak(text); });
+  return b;
+}
+
+// --------------------------------------------------------------------------
+// Progression (quiz scores)
+// --------------------------------------------------------------------------
+const PROGRESS_KEY = "carnet-info-v1-progress";
+let progress = {};
+
+async function loadProgress() {
+  try {
+    const res = await window.storage.get(PROGRESS_KEY);
+    progress = res ? JSON.parse(res.value) : {};
+  } catch (e) { progress = {}; }
+}
+async function saveProgress() {
+  try { await window.storage.set(PROGRESS_KEY, JSON.stringify(progress)); } catch (e) {}
+}
+function recordAnswer(catId, correct) {
+  const cur = progress[catId] || { correct: 0, attempts: 0 };
+  progress[catId] = { correct: cur.correct + (correct ? 1 : 0), attempts: cur.attempts + 1 };
+  saveProgress();
+}
+function stampNode(catId) {
+  const stats = progress[catId];
+  if (!stats || !stats.attempts) return null;
+  const pct = Math.round((stats.correct / stats.attempts) * 100);
+  return el("div", { class: "stamp" + (pct < 70 ? " low" : ""), text: pct + "%" });
+}
+
+// --------------------------------------------------------------------------
+// Navigation
+// --------------------------------------------------------------------------
+const root = document.getElementById("root");
+let state = { screen: "home", catId: null, search: "" };
+
+function navigate(screen, catId) {
+  state = { screen, catId: catId || null, search: state.search };
+  render();
+  window.scrollTo(0, 0);
+}
+
+function render() {
+  root.innerHTML = "";
+  const wrap = el("div", { class: "notebook" });
+  wrap.appendChild(el("div", { class: "margin-line" }));
+  if (state.screen === "home") wrap.appendChild(renderHome());
+  else if (state.screen === "flash") wrap.appendChild(renderFlashcards(state.catId));
+  else if (state.screen === "quiz") wrap.appendChild(renderQuiz(state.catId));
+  else if (state.screen === "guides") wrap.appendChild(renderGuides());
+  root.appendChild(wrap);
+}
+
+function topBar(title, onBack) {
+  const bar = el("div", { style: "display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;" });
+  const back = el("button", { class: "ghost-btn", style: "padding:6px 12px;font-size:13px;", text: "← Carnet" });
+  back.addEventListener("click", onBack);
+  bar.appendChild(back);
+  bar.appendChild(el("div", { class: "hand", style: "font-size:16px;font-weight:700;color:#2E1A4D;text-align:center;flex-shrink:1;", text: title }));
+  bar.appendChild(el("div", { style: "width:70px;" }));
+  return bar;
+}
+
+// --------------------------------------------------------------------------
+// Écran Accueil
+// --------------------------------------------------------------------------
+function renderHome() {
+  const c = el("div", { style: "padding:24px 20px 14px 58px;" });
+  c.appendChild(el("div", { class: "hand", style: "font-size:26px;font-weight:700;color:#2E1A4D;transform:rotate(-1.5deg);", text: "Mon carnet d'informatique" }));
+  c.appendChild(el("div", { style: "font-size:13px;color:#4a3d63;margin-top:4px;", text: `${ALL_ITEMS.length}+ notions expliquées simplement — Word, fichiers, internet, sécurité...` }));
+
+  const searchInput = el("input", { type: "text", placeholder: "Chercher une notion (ex : copier, mot de passe...)", style: "margin-top:12px;" });
+  searchInput.value = state.search;
+  const resultsBox = el("div", { class: "search-results hidden" });
+
+  function updateSearch() {
+    const q = searchInput.value.trim().toLowerCase();
+    state.search = searchInput.value;
+    resultsBox.innerHTML = "";
+    if (q.length < 2) { resultsBox.classList.add("hidden"); return; }
+    const results = ALL_ITEMS.filter((w) => w.term.toLowerCase().includes(q) || w.def.toLowerCase().includes(q)).slice(0, 25);
+    if (results.length === 0) { resultsBox.classList.add("hidden"); return; }
+    resultsBox.classList.remove("hidden");
+    results.forEach((w) => {
+      const row = el("div", { class: "search-row", html: `<strong>${w.term}</strong> — ${w.def}` });
+      resultsBox.appendChild(row);
+    });
+  }
+  searchInput.addEventListener("input", updateSearch);
+  c.appendChild(searchInput);
+  c.appendChild(resultsBox);
+  updateSearch();
+
+  const actions = el("div", { style: "padding:10px 0 0;display:flex;gap:8px;flex-wrap:wrap;" });
+  const guidesBtn = el("button", { class: "primary-btn", style: "font-size:13.5px;padding:9px 14px;", text: "📋 Guides pas à pas" });
+  guidesBtn.addEventListener("click", () => navigate("guides"));
+  const quizAllBtn = el("button", { class: "ghost-btn", text: "Quiz général (tout mélangé)" });
+  quizAllBtn.addEventListener("click", () => navigate("quiz", "__all__"));
+  actions.appendChild(guidesBtn);
+  actions.appendChild(quizAllBtn);
+  c.appendChild(actions);
+
+  const wrapper = el("div", {});
+  wrapper.appendChild(c);
+
+  const list = el("div", { style: "border-top:1px dashed rgba(46,26,77,0.25);max-height:380px;overflow-y:auto;" });
+  CATEGORIES.forEach((cat, i) => {
+    const row = el("div", { class: "cat-row" });
+    const header = el("div", { class: "tab-btn" });
+    header.appendChild(el("span", { class: "hand", style: "color:#6C3FA0;font-weight:700;font-size:14px;", text: String(i + 1).padStart(2, "0") }));
+    const info = el("div", {});
+    info.appendChild(el("div", { text: cat.title }));
+    info.appendChild(el("div", { style: "font-weight:400;font-size:12px;color:#4a3d63;", text: cat.items.length + " notions" }));
+    header.appendChild(info);
+    row.appendChild(header);
+
+    const actionsRow = el("div", { class: "cat-actions" });
+    const fichesBtn = el("button", { class: "primary-btn", style: "padding:7px 12px;font-size:13px;", text: "Fiches" });
+    fichesBtn.addEventListener("click", () => navigate("flash", cat.id));
+    const quizBtn = el("button", { class: "ghost-btn", text: "Quiz" });
+    quizBtn.addEventListener("click", () => navigate("quiz", cat.id));
+    actionsRow.appendChild(fichesBtn);
+    actionsRow.appendChild(quizBtn);
+    const stamp = stampNode(cat.id);
+    if (stamp) actionsRow.appendChild(stamp);
+    row.appendChild(actionsRow);
+    list.appendChild(row);
+  });
+  wrapper.appendChild(list);
+
+  wrapper.appendChild(el("div", {
+    style: "padding:14px 20px 20px 58px;font-size:11.5px;color:#7a6a95;",
+    text: "Astuce : commence par \"Les bases de l'ordinateur\" si tu débutes, puis avance catégorie par catégorie."
+  }));
+  return wrapper;
+}
+
+// --------------------------------------------------------------------------
+// Écran Fiches
+// --------------------------------------------------------------------------
+function renderFlashcards(catId) {
+  const category = CATEGORIES.find((c) => c.id === catId);
+  let idx = 0, flipped = false;
+
+  const c = el("div", { class: "ruled", style: "padding:20px 20px 24px 58px;min-height:660px;display:flex;flex-direction:column;" });
+  c.appendChild(topBar(category.title, () => navigate("home")));
+
+  if (category.intro) {
+    c.appendChild(el("div", { style: "font-size:13px;color:#4a3d63;line-height:1.5;margin:8px 0 10px;background:#fff;border:1.5px solid rgba(46,26,77,0.3);border-radius:8px;padding:10px 12px;", text: category.intro }));
+  }
+
+  if (SCHEMAS[catId]) {
+    const schemaBox = el("div", { class: "hidden", style: "background:#fff;border:2px solid #2E1A4D;border-radius:10px;padding:8px;margin-bottom:10px;" });
+    schemaBox.innerHTML = SCHEMAS[catId];
+    const toggleBtn = el("button", { class: "ghost-btn", style: "margin-bottom:10px;", text: "🖼️ Voir le schéma" });
+    toggleBtn.addEventListener("click", () => {
+      const isHidden = schemaBox.classList.toggle("hidden");
+      toggleBtn.textContent = isHidden ? "🖼️ Voir le schéma" : "🖼️ Masquer le schéma";
+    });
+    c.appendChild(toggleBtn);
+    c.appendChild(schemaBox);
+  }
+
+  const counter = el("div", { style: "font-size:13px;color:#4a3d63;margin-bottom:10px;" });
+  c.appendChild(counter);
+
+  const cardWrap = el("div", { class: "flip-card" });
+  const cardInner = el("div", { class: "flip-inner" });
+  const front = el("div", { class: "face front" });
+  const back = el("div", { class: "face back" });
+  cardInner.appendChild(front);
+  cardInner.appendChild(back);
+  cardWrap.appendChild(cardInner);
+  cardWrap.addEventListener("click", () => { flipped = !flipped; cardInner.classList.toggle("flipped", flipped); });
+  c.appendChild(cardWrap);
+
+  function updateCard() {
+    const item = category.items[idx];
+    counter.textContent = `Fiche ${idx + 1} / ${category.items.length} — touche la carte pour retourner`;
+    front.innerHTML = "";
+    const row = el("div", { style: "display:flex;align-items:center;gap:10px;justify-content:center;" });
+    row.appendChild(el("div", { style: "font-size:19px;font-weight:700;color:#2E1A4D;", text: item.term }));
+    row.appendChild(speakBtn(item.term));
+    front.appendChild(row);
+    front.appendChild(el("div", { style: "font-size:12px;color:#7a6a95;margin-top:10px;", text: "touche pour voir l'explication" }));
+    back.innerHTML = "";
+    back.appendChild(el("div", { text: item.def }));
+    flipped = false;
+    cardInner.classList.remove("flipped");
+  }
+  updateCard();
+
+  const nav = el("div", { style: "display:flex;justify-content:space-between;margin-top:18px;" });
+  const prevBtn = el("button", { class: "ghost-btn", text: "← Précédent" });
+  prevBtn.addEventListener("click", () => { idx = (idx - 1 + category.items.length) % category.items.length; updateCard(); });
+  const nextBtn = el("button", { class: "ghost-btn", text: "Suivant →" });
+  nextBtn.addEventListener("click", () => { idx = (idx + 1) % category.items.length; updateCard(); });
+  nav.appendChild(prevBtn);
+  nav.appendChild(nextBtn);
+  c.appendChild(nav);
+
+  const footer = el("div", { style: "margin-top:auto;padding-top:20px;" });
+  const quizBtn = el("button", { class: "primary-btn", style: "width:100%;", text: "Faire le quiz de ce chapitre" });
+  quizBtn.addEventListener("click", () => navigate("quiz", catId));
+  footer.appendChild(quizBtn);
+  c.appendChild(footer);
+  return c;
+}
+
+// --------------------------------------------------------------------------
+// Écran Quiz
+// --------------------------------------------------------------------------
+function buildQuestion(pool) {
+  const correctItem = pool[Math.floor(Math.random() * pool.length)];
+  const others = pool.filter((it) => it.def !== correctItem.def);
+  const distractors = [];
+  const copy = [...others];
+  while (distractors.length < 3 && copy.length > 0) {
+    distractors.push(copy.splice(Math.floor(Math.random() * copy.length), 1)[0].def);
+  }
+  const options = [...distractors, correctItem.def].sort(() => Math.random() - 0.5);
+  return { term: correctItem.term, correct: correctItem.def, options };
+}
+
+function renderQuiz(catId) {
+  const category = catId === "__all__" ? null : CATEGORIES.find((c) => c.id === catId);
+  const pool = catId === "__all__" ? ALL_ITEMS : category.items;
+  const title = catId === "__all__" ? "Quiz général" : category.title;
+  const TOTAL_ROUNDS = 10;
+
+  let q = buildQuestion(pool);
+  let selected = null;
+  let score = { correct: 0, total: 0 };
+  let round = 1;
+
+  const c = el("div", { class: "ruled", style: "padding:20px 20px 24px 58px;min-height:660px;display:flex;flex-direction:column;" });
+  c.appendChild(topBar("Quiz — " + title, () => navigate("home")));
+  const meta = el("div", { style: "font-size:13px;color:#4a3d63;margin-bottom:16px;" });
+  c.appendChild(meta);
+  c.appendChild(el("div", { style: "font-size:12px;color:#7a6a95;margin-bottom:6px;", text: "Quelle est la bonne définition ?" }));
+  const qRow = el("div", { style: "display:flex;align-items:center;gap:10px;margin-bottom:20px;" });
+  c.appendChild(qRow);
+  const optionsWrap = el("div", { style: "display:flex;flex-direction:column;gap:10px;" });
+  c.appendChild(optionsWrap);
+  const footer = el("div", { style: "margin-top:auto;padding-top:20px;" });
+  c.appendChild(footer);
+
+  function updateQuestion() {
+    meta.textContent = `Question ${round} / ${TOTAL_ROUNDS} · Score : ${score.correct}/${score.total}`;
+    qRow.innerHTML = "";
+    qRow.appendChild(el("div", { style: "font-size:21px;font-weight:700;color:#2E1A4D;", text: q.term }));
+    qRow.appendChild(speakBtn(q.term));
+    optionsWrap.innerHTML = "";
+    q.options.forEach((opt) => {
+      const btn = el("button", { class: "choice-btn", text: opt });
+      if (selected) {
+        if (opt === q.correct) btn.classList.add("correct");
+        else if (opt === selected) btn.classList.add("wrong");
+      }
+      btn.addEventListener("click", () => pick(opt));
+      optionsWrap.appendChild(btn);
+    });
+    footer.innerHTML = "";
+    if (selected) {
+      const finished = round >= TOTAL_ROUNDS;
+      if (finished) {
+        footer.appendChild(el("div", { class: "hand", style: "font-size:16px;color:#2E1A4D;margin-bottom:10px;", text: `Terminé — ${score.correct}/${score.total} bonnes réponses !` }));
+      }
+      const nextBtn = el("button", { class: "primary-btn", style: "width:100%;", text: finished ? "Recommencer" : "Question suivante" });
+      nextBtn.addEventListener("click", nextQuestion);
+      footer.appendChild(nextBtn);
+    }
+  }
+
+  function pick(opt) {
+    if (selected) return;
+    selected = opt;
+    const ok = opt === q.correct;
+    recordAnswer(catId, ok);
+    score = { correct: score.correct + (ok ? 1 : 0), total: score.total + 1 };
+    updateQuestion();
+  }
+
+  function nextQuestion() {
+    if (round >= TOTAL_ROUNDS) { round = 1; score = { correct: 0, total: 0 }; }
+    else round += 1;
+    selected = null;
+    q = buildQuestion(pool);
+    updateQuestion();
+  }
+
+  updateQuestion();
+  return c;
+}
+
+// --------------------------------------------------------------------------
+// Écran Guides pas à pas
+// --------------------------------------------------------------------------
+function renderGuides() {
+  const c = el("div", { class: "ruled", style: "padding:20px 20px 24px 58px;min-height:660px;" });
+  c.appendChild(topBar("Guides pas à pas", () => navigate("home")));
+  c.appendChild(el("div", { style: "font-size:13px;color:#4a3d63;margin-bottom:16px;", text: "Des petites recettes pratiques pour les tâches les plus courantes." }));
+
+  GUIDES.forEach((guide) => {
+    const card = el("div", { class: "step-card" });
+    card.appendChild(el("div", { style: "font-weight:700;color:#2E1A4D;font-size:15px;margin-bottom:10px;", text: guide.title }));
+    guide.steps.forEach((step, i) => {
+      const row = el("div", { style: "display:flex;align-items:flex-start;margin-bottom:8px;font-size:13.5px;color:#2E1A4D;line-height:1.4;" });
+      row.appendChild(el("span", { class: "step-num", text: String(i + 1) }));
+      row.appendChild(el("span", { text: step, style: "flex:1;" }));
+      card.appendChild(row);
+    });
+    c.appendChild(card);
+  });
+  return c;
+}
+
+// --------------------------------------------------------------------------
+// Démarrage
+// --------------------------------------------------------------------------
+(async function init() {
+  await loadProgress();
+  render();
+})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
