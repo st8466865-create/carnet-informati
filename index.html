@@ -6,57 +6,87 @@
 <title>Mon carnet d'informatique</title>
 <meta name="description" content="Apprends à utiliser un ordinateur : fichiers, Word, Excel, internet, email, sécurité." />
 <link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#C9A96B" />
+<meta name="theme-color" content="#13211C" />
 <link rel="apple-touch-icon" href="icon-192.png" />
 <style>
-  html, body { margin: 0; padding: 0; background: #C9A96B; }
+  :root {
+    --ink: #1D2B26;
+    --chalk: #F4EDE0;
+    --chalk-muted: #9FB6A9;
+    --accent-yellow: #E8C468;
+    --accent-coral: #E2825F;
+    --accent-teal: #6FC7B8;
+    --success: #9BCB77;
+    --danger: #D9524A;
+    --board: #1F332C;
+    --board-outer: #13211C;
+    --card: #FBF7EE;
+    --wood: #7A5230;
+  }
+  html, body { margin: 0; padding: 0; background: var(--board-outer); }
   * { box-sizing: border-box; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     min-height: 100vh;
-    background: #B9A5D9;
-    background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.03) 0px, rgba(0,0,0,0.03) 1px, transparent 1px, transparent 6px);
-    padding: 24px 14px 60px;
+    background:
+      radial-gradient(rgba(244,237,224,0.05) 1px, transparent 1px),
+      radial-gradient(rgba(244,237,224,0.04) 1px, transparent 1px),
+      var(--board-outer);
+    background-size: 26px 26px, 18px 18px;
+    background-position: 0 0, 9px 9px;
+    padding: 20px 12px 60px;
     display: flex;
     justify-content: center;
   }
   button { font-family: inherit; cursor: pointer; }
-  .hand { font-family: Georgia, 'Times New Roman', serif; font-style: italic; }
+  .hand { font-family: 'Chalkboard SE', 'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive; }
   #root { width: 100%; max-width: 480px; }
-  .notebook { width: 100%; background: #F5EFDF; border-radius: 4px;
-    box-shadow: 0 18px 40px rgba(35,25,50,0.35), 0 2px 0 rgba(0,0,0,0.1); position: relative; overflow: hidden; min-height: 660px; }
-  .margin-line { position: absolute; left: 46px; top: 0; bottom: 0; width: 2px; background: #6C3FA0; opacity: 0.55; }
-  .ruled { background-image: repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(38,20,60,0.08) 32px); }
+  .board-frame {
+    width: 100%;
+    background: linear-gradient(160deg, #8a6038, #5f3f22 55%, #4a3119);
+    border-radius: 16px;
+    padding: 9px;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  .notebook { width: 100%; background: var(--board);
+    background-image: radial-gradient(rgba(244,237,224,0.035) 1px, transparent 1px);
+    background-size: 16px 16px;
+    border-radius: 9px;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.45);
+    position: relative; overflow: hidden; min-height: 660px; }
+  .margin-line { position: absolute; left: 46px; top: 0; bottom: 0; width: 2px; background: var(--accent-yellow); opacity: 0.3; }
+  .ruled { background-image: repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(244,237,224,0.06) 32px); }
   .tab-btn { border: none; background: transparent; text-align: left; padding: 12px 16px 2px 58px; font-size: 15.5px;
-    font-weight: 600; color: #2E1A4D; display: flex; align-items: baseline; gap: 10px; width: 100%; }
-  select, input[type=text] { font-family: inherit; border: 2px solid #2E1A4D; border-radius: 8px; padding: 8px 10px; font-size: 14px; background: #fff; color: #2E1A4D; width: 100%; }
+    font-weight: 600; color: var(--chalk); display: flex; align-items: baseline; gap: 10px; width: 100%; }
+  select, input[type=text] { font-family: inherit; border: 2px solid var(--accent-teal); border-radius: 8px; padding: 8px 10px; font-size: 14px; background: var(--card); color: var(--ink); width: 100%; }
+  input[type=text]::placeholder { color: #8a8378; }
   .flip-card { perspective: 1000px; height: 190px; cursor: pointer; }
   .flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.5s; transform-style: preserve-3d; }
   .flip-inner.flipped { transform: rotateY(180deg); }
   .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 10px; display: flex; flex-direction: column;
     align-items: center; justify-content: center; padding: 18px; text-align: center; }
-  .face.front { background: #fff; border: 2px solid #2E1A4D; }
-  .face.back { background: #2E1A4D; color: #F5EFDF; transform: rotateY(180deg); font-size: 15px; line-height: 1.5; }
-  .choice-btn { border: 2px solid #2E1A4D; background: #fff; border-radius: 8px; padding: 11px 14px; font-size: 14px;
-    font-weight: 600; color: #2E1A4D; text-align: left; width: 100%; line-height: 1.4; }
-  .choice-btn.correct { background: #2F4F3E; border-color: #2F4F3E; color: #fff; }
-  .choice-btn.wrong { background: #C0392B; border-color: #C0392B; color: #fff; }
-  .primary-btn { background: #6C3FA0; color: #fff; border: none; border-radius: 8px; padding: 12px 18px; font-weight: 700; font-size: 15px; }
-  .ghost-btn { background: transparent; border: 2px solid #2E1A4D; color: #2E1A4D; border-radius: 8px; padding: 9px 14px; font-weight: 600; font-size: 13.5px; }
-  .speak-btn { background: #2E1A4D; color: #fff; border: none; border-radius: 50%; width: 36px; height: 36px;
-    display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+  .face.front { background: var(--card); border: 2px solid var(--ink); }
+  .face.back { background: var(--ink); color: var(--chalk); transform: rotateY(180deg); font-size: 15px; line-height: 1.5; border: 2px solid #0f1815; }
+  .choice-btn { border: 2px solid var(--ink); background: var(--card); border-radius: 8px; padding: 11px 14px; font-size: 14px;
+    font-weight: 600; color: var(--ink); text-align: left; width: 100%; line-height: 1.4; }
+  .choice-btn.correct { background: var(--success); border-color: var(--success); color: #16321a; }
+  .choice-btn.wrong { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .primary-btn { background: var(--accent-coral); color: #2b1610; border: none; border-radius: 8px; padding: 12px 18px; font-weight: 700; font-size: 15px; }
+  .ghost-btn { background: transparent; border: 2px solid var(--accent-teal); color: var(--chalk); border-radius: 8px; padding: 9px 14px; font-weight: 600; font-size: 13.5px; }
+  .speak-btn { background: var(--ink); color: var(--chalk); border: none; border-radius: 50%; width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; box-shadow: 0 2px 4px rgba(0,0,0,0.35); }
   .speak-btn.small { width: 28px; height: 28px; font-size: 12px; }
-  .cat-row { border-bottom: 1px dashed rgba(46,26,77,0.2); }
+  .cat-row { border-bottom: 1px dashed rgba(244,237,224,0.18); }
   .cat-actions { padding: 0 16px 12px 58px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .stamp { width: 40px; height: 40px; border-radius: 50%; border: 2.5px solid #2F4F3E; display: flex; align-items: center;
-    justify-content: center; font-weight: 700; font-size: 12px; color: #2F4F3E; transform: rotate(-8deg); flex-shrink: 0; }
-  .stamp.low { border-color: #C0392B; color: #C0392B; }
-  .search-results { margin-top: 8px; max-height: 160px; overflow-y: auto; background: #fff; border: 1.5px solid #2E1A4D; border-radius: 8px; padding: 8px; }
-  .search-row { font-size: 13px; padding: 5px 2px; border-bottom: 1px dashed #ddd; }
+  .stamp { width: 40px; height: 40px; border-radius: 50%; border: 2.5px solid var(--success); display: flex; align-items: center;
+    justify-content: center; font-weight: 700; font-size: 12px; color: var(--success); transform: rotate(-8deg); flex-shrink: 0; }
+  .stamp.low { border-color: var(--danger); color: var(--danger); }
+  .search-results { margin-top: 8px; max-height: 160px; overflow-y: auto; background: var(--card); border: 1.5px solid var(--accent-teal); border-radius: 8px; padding: 8px; }
+  .search-row { font-size: 13px; padding: 5px 2px; border-bottom: 1px dashed #ddd; color: var(--ink); }
   .search-row:last-child { border-bottom: none; }
-  .step-card { background: #fff; border: 2px solid #2E1A4D; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+  .step-card { background: var(--card); border: 2px solid var(--ink); border-radius: 10px; padding: 16px; margin-bottom: 12px; }
   .step-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%;
-    background: #6C3FA0; color: #fff; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-right: 8px; }
+    background: var(--accent-yellow); color: #3a2a08; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-right: 8px; }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -949,13 +979,15 @@ function navigate(screen, catId) {
 
 function render() {
   root.innerHTML = "";
+  const frame = el("div", { class: "board-frame" });
   const wrap = el("div", { class: "notebook" });
   wrap.appendChild(el("div", { class: "margin-line" }));
   if (state.screen === "home") wrap.appendChild(renderHome());
   else if (state.screen === "flash") wrap.appendChild(renderFlashcards(state.catId));
   else if (state.screen === "quiz") wrap.appendChild(renderQuiz(state.catId));
   else if (state.screen === "guides") wrap.appendChild(renderGuides());
-  root.appendChild(wrap);
+  frame.appendChild(wrap);
+  root.appendChild(frame);
 }
 
 function topBar(title, onBack) {
@@ -963,7 +995,7 @@ function topBar(title, onBack) {
   const back = el("button", { class: "ghost-btn", style: "padding:6px 12px;font-size:13px;", text: "← Carnet" });
   back.addEventListener("click", onBack);
   bar.appendChild(back);
-  bar.appendChild(el("div", { class: "hand", style: "font-size:16px;font-weight:700;color:#2E1A4D;text-align:center;flex-shrink:1;", text: title }));
+  bar.appendChild(el("div", { class: "hand", style: "font-size:16px;font-weight:700;color:var(--chalk);text-align:center;flex-shrink:1;", text: title }));
   bar.appendChild(el("div", { style: "width:70px;" }));
   return bar;
 }
@@ -973,8 +1005,8 @@ function topBar(title, onBack) {
 // --------------------------------------------------------------------------
 function renderHome() {
   const c = el("div", { style: "padding:24px 20px 14px 58px;" });
-  c.appendChild(el("div", { class: "hand", style: "font-size:26px;font-weight:700;color:#2E1A4D;transform:rotate(-1.5deg);", text: "Mon carnet d'informatique" }));
-  c.appendChild(el("div", { style: "font-size:13px;color:#4a3d63;margin-top:4px;", text: `${ALL_ITEMS.length}+ notions expliquées simplement — Word, fichiers, internet, sécurité...` }));
+  c.appendChild(el("div", { class: "hand", style: "font-size:26px;font-weight:700;color:var(--chalk);transform:rotate(-1.5deg);", text: "Mon carnet d'informatique" }));
+  c.appendChild(el("div", { style: "font-size:13px;color:var(--chalk-muted);margin-top:4px;", text: `${ALL_ITEMS.length}+ notions expliquées simplement — Word, fichiers, internet, sécurité...` }));
 
   const searchInput = el("input", { type: "text", placeholder: "Chercher une notion (ex : copier, mot de passe...)", style: "margin-top:12px;" });
   searchInput.value = state.search;
@@ -1014,10 +1046,10 @@ function renderHome() {
   CATEGORIES.forEach((cat, i) => {
     const row = el("div", { class: "cat-row" });
     const header = el("div", { class: "tab-btn" });
-    header.appendChild(el("span", { class: "hand", style: "color:#6C3FA0;font-weight:700;font-size:14px;", text: String(i + 1).padStart(2, "0") }));
+    header.appendChild(el("span", { class: "hand", style: "color:var(--accent-yellow);font-weight:700;font-size:14px;", text: String(i + 1).padStart(2, "0") }));
     const info = el("div", {});
     info.appendChild(el("div", { text: cat.title }));
-    info.appendChild(el("div", { style: "font-weight:400;font-size:12px;color:#4a3d63;", text: cat.items.length + " notions" }));
+    info.appendChild(el("div", { style: "font-weight:400;font-size:12px;color:var(--chalk-muted);", text: cat.items.length + " notions" }));
     header.appendChild(info);
     row.appendChild(header);
 
@@ -1036,7 +1068,7 @@ function renderHome() {
   wrapper.appendChild(list);
 
   wrapper.appendChild(el("div", {
-    style: "padding:14px 20px 20px 58px;font-size:11.5px;color:#7a6a95;",
+    style: "padding:14px 20px 20px 58px;font-size:11.5px;color:var(--chalk-muted);",
     text: "Astuce : commence par \"Les bases de l'ordinateur\" si tu débutes, puis avance catégorie par catégorie."
   }));
   return wrapper;
@@ -1053,11 +1085,11 @@ function renderFlashcards(catId) {
   c.appendChild(topBar(category.title, () => navigate("home")));
 
   if (category.intro) {
-    c.appendChild(el("div", { style: "font-size:13px;color:#4a3d63;line-height:1.5;margin:8px 0 10px;background:#fff;border:1.5px solid rgba(46,26,77,0.3);border-radius:8px;padding:10px 12px;", text: category.intro }));
+    c.appendChild(el("div", { style: "font-size:13px;color:var(--ink);line-height:1.5;margin:8px 0 10px;background:var(--card);border:1.5px solid var(--accent-teal);border-radius:8px;padding:10px 12px;", text: category.intro }));
   }
 
   if (SCHEMAS[catId]) {
-    const schemaBox = el("div", { class: "hidden", style: "background:#fff;border:2px solid #2E1A4D;border-radius:10px;padding:8px;margin-bottom:10px;" });
+    const schemaBox = el("div", { class: "hidden", style: "background:var(--card);border:2px solid var(--accent-teal);border-radius:10px;padding:8px;margin-bottom:10px;" });
     schemaBox.innerHTML = SCHEMAS[catId];
     const toggleBtn = el("button", { class: "ghost-btn", style: "margin-bottom:10px;", text: "🖼️ Voir le schéma" });
     toggleBtn.addEventListener("click", () => {
@@ -1068,7 +1100,7 @@ function renderFlashcards(catId) {
     c.appendChild(schemaBox);
   }
 
-  const counter = el("div", { style: "font-size:13px;color:#4a3d63;margin-bottom:10px;" });
+  const counter = el("div", { style: "font-size:13px;color:var(--chalk-muted);margin-bottom:10px;" });
   c.appendChild(counter);
 
   const cardWrap = el("div", { class: "flip-card" });
@@ -1086,10 +1118,10 @@ function renderFlashcards(catId) {
     counter.textContent = `Fiche ${idx + 1} / ${category.items.length} — touche la carte pour retourner`;
     front.innerHTML = "";
     const row = el("div", { style: "display:flex;align-items:center;gap:10px;justify-content:center;" });
-    row.appendChild(el("div", { style: "font-size:19px;font-weight:700;color:#2E1A4D;", text: item.term }));
+    row.appendChild(el("div", { style: "font-size:19px;font-weight:700;color:var(--ink);", text: item.term }));
     row.appendChild(speakBtn(item.term));
     front.appendChild(row);
-    front.appendChild(el("div", { style: "font-size:12px;color:#7a6a95;margin-top:10px;", text: "touche pour voir l'explication" }));
+    front.appendChild(el("div", { style: "font-size:12px;color:#7a7365;margin-top:10px;", text: "touche pour voir l'explication" }));
     back.innerHTML = "";
     back.appendChild(el("div", { text: item.def }));
     flipped = false;
@@ -1142,9 +1174,9 @@ function renderQuiz(catId) {
 
   const c = el("div", { class: "ruled", style: "padding:20px 20px 24px 58px;min-height:660px;display:flex;flex-direction:column;" });
   c.appendChild(topBar("Quiz — " + title, () => navigate("home")));
-  const meta = el("div", { style: "font-size:13px;color:#4a3d63;margin-bottom:16px;" });
+  const meta = el("div", { style: "font-size:13px;color:var(--chalk-muted);margin-bottom:16px;" });
   c.appendChild(meta);
-  c.appendChild(el("div", { style: "font-size:12px;color:#7a6a95;margin-bottom:6px;", text: "Quelle est la bonne définition ?" }));
+  c.appendChild(el("div", { style: "font-size:12px;color:var(--chalk-muted);margin-bottom:6px;", text: "Quelle est la bonne définition ?" }));
   const qRow = el("div", { style: "display:flex;align-items:center;gap:10px;margin-bottom:20px;" });
   c.appendChild(qRow);
   const optionsWrap = el("div", { style: "display:flex;flex-direction:column;gap:10px;" });
@@ -1155,7 +1187,7 @@ function renderQuiz(catId) {
   function updateQuestion() {
     meta.textContent = `Question ${round} / ${TOTAL_ROUNDS} · Score : ${score.correct}/${score.total}`;
     qRow.innerHTML = "";
-    qRow.appendChild(el("div", { style: "font-size:21px;font-weight:700;color:#2E1A4D;", text: q.term }));
+    qRow.appendChild(el("div", { style: "font-size:21px;font-weight:700;color:var(--chalk);", text: q.term }));
     qRow.appendChild(speakBtn(q.term));
     optionsWrap.innerHTML = "";
     q.options.forEach((opt) => {
@@ -1171,7 +1203,7 @@ function renderQuiz(catId) {
     if (selected) {
       const finished = round >= TOTAL_ROUNDS;
       if (finished) {
-        footer.appendChild(el("div", { class: "hand", style: "font-size:16px;color:#2E1A4D;margin-bottom:10px;", text: `Terminé — ${score.correct}/${score.total} bonnes réponses !` }));
+        footer.appendChild(el("div", { class: "hand", style: "font-size:16px;color:var(--chalk);margin-bottom:10px;", text: `Terminé — ${score.correct}/${score.total} bonnes réponses !` }));
       }
       const nextBtn = el("button", { class: "primary-btn", style: "width:100%;", text: finished ? "Recommencer" : "Question suivante" });
       nextBtn.addEventListener("click", nextQuestion);
@@ -1206,13 +1238,13 @@ function renderQuiz(catId) {
 function renderGuides() {
   const c = el("div", { class: "ruled", style: "padding:20px 20px 24px 58px;min-height:660px;" });
   c.appendChild(topBar("Guides pas à pas", () => navigate("home")));
-  c.appendChild(el("div", { style: "font-size:13px;color:#4a3d63;margin-bottom:16px;", text: "Des petites recettes pratiques pour les tâches les plus courantes." }));
+  c.appendChild(el("div", { style: "font-size:13px;color:var(--chalk-muted);margin-bottom:16px;", text: "Des petites recettes pratiques pour les tâches les plus courantes." }));
 
   GUIDES.forEach((guide) => {
     const card = el("div", { class: "step-card" });
-    card.appendChild(el("div", { style: "font-weight:700;color:#2E1A4D;font-size:15px;margin-bottom:10px;", text: guide.title }));
+    card.appendChild(el("div", { style: "font-weight:700;color:var(--ink);font-size:15px;margin-bottom:10px;", text: guide.title }));
     guide.steps.forEach((step, i) => {
-      const row = el("div", { style: "display:flex;align-items:flex-start;margin-bottom:8px;font-size:13.5px;color:#2E1A4D;line-height:1.4;" });
+      const row = el("div", { style: "display:flex;align-items:flex-start;margin-bottom:8px;font-size:13.5px;color:var(--ink);line-height:1.4;" });
       row.appendChild(el("span", { class: "step-num", text: String(i + 1) }));
       row.appendChild(el("span", { text: step, style: "flex:1;" }));
       card.appendChild(row);
