@@ -301,6 +301,292 @@ const CATEGORIES_RAW = {
       ["Espace disque plein", "Quand il n'y a plus de place pour enregistrer de nouveaux fichiers."],
       ["Assistance technique", "L'aide fournie par un professionnel ou un service client en cas de problème."],
     ]
+  },
+  powerpoint: {
+    title: "PowerPoint (présentations)",
+    intro: "PowerPoint sert à créer des présentations composées de \"diapositives\" (slides) qu'on montre à l'écran, une après l'autre, souvent pour un exposé, un cours ou une réunion.",
+    items: [
+      ["Diapositive", "Une page individuelle de la présentation, aussi appelée \"slide\"."],
+      ["Diaporama", "Le mode qui fait défiler les diapositives en plein écran, une par une."],
+      ["Mode présentateur", "Un mode qui montre tes notes sur ton écran pendant que le public voit seulement la diapositive."],
+      ["Transition", "L'effet visuel qui apparaît en passant d'une diapositive à une autre."],
+      ["Animation", "Un effet appliqué à un élément (texte, image) qui apparaît pendant la diapositive."],
+      ["Zone de texte", "Un cadre dans lequel on peut écrire du texte sur une diapositive."],
+      ["Insérer une image", "Ajouter une photo ou un dessin sur une diapositive."],
+      ["Volet des diapositives", "La colonne qui montre toutes les petites vignettes des diapositives sur le côté."],
+      ["Notes du présentateur", "Un texte d'aide-mémoire, visible seulement par toi, sous chaque diapositive."],
+      ["Thème", "Un ensemble de couleurs et de polices appliqué à toute la présentation."],
+      ["Nouvelle diapositive", "Ajouter une page vierge à la présentation."],
+      ["Disposition", "L'organisation des éléments sur une diapositive (titre, texte, image...)."],
+      ["Exporter en PDF", "Convertir la présentation en fichier PDF pour la partager facilement."],
+    ]
+  },
+  outlook: {
+    title: "Outlook (email et agenda)",
+    intro: "Outlook combine deux outils en un : la messagerie (comme tout email) et un agenda pour organiser tes rendez-vous et réunions, avec des rappels automatiques.",
+    items: [
+      ["Boîte de réception", "L'endroit où arrivent tes nouveaux emails."],
+      ["Calendrier", "La partie d'Outlook qui affiche tes journées, semaines et rendez-vous."],
+      ["Rendez-vous", "Un événement personnel ajouté dans le calendrier (sans autre participant obligatoire)."],
+      ["Réunion", "Un événement du calendrier auquel tu invites d'autres personnes."],
+      ["Invitation", "Un email envoyé pour proposer une réunion à quelqu'un, qu'il peut accepter ou refuser."],
+      ["Rappel", "Une notification automatique qui prévient avant un rendez-vous."],
+      ["Disponibilité", "L'information qui montre si tu es libre ou occupé à un moment donné."],
+      ["Réponse automatique (absence du bureau)", "Un message envoyé automatiquement quand tu es absent."],
+      ["Règle de messagerie", "Une action automatique appliquée aux emails reçus (ex : les ranger dans un dossier)."],
+      ["Dossier email", "Un espace pour ranger et trier tes emails par thème."],
+      ["Carnet de contacts", "La liste des personnes enregistrées avec leur adresse email."],
+      ["Catégorie de couleur", "Une étiquette colorée pour organiser visuellement tes emails ou rendez-vous."],
+      ["Archiver", "Déplacer un email hors de la boîte de réception sans le supprimer."],
+    ]
+  },
+  teams: {
+    title: "Teams (visioconférence et messagerie)",
+    intro: "Teams sert à discuter et organiser des réunions vidéo en ligne avec des collègues, que ce soit par message écrit (chat) ou par appel vidéo, avec possibilité de partager son écran.",
+    items: [
+      ["Réunion Teams", "Un appel vidéo organisé en ligne, avec plusieurs participants possibles."],
+      ["Appel vidéo", "Une conversation où on se voit grâce à la caméra."],
+      ["Partager l'écran", "Montrer aux autres participants ce qui s'affiche sur ton écran."],
+      ["Chat (discussion)", "La conversation écrite avec une ou plusieurs personnes."],
+      ["Canal", "Un espace de discussion dédié à un sujet précis, dans une équipe."],
+      ["Équipe", "Un groupe de personnes qui travaillent ensemble sur Teams, avec ses propres canaux et fichiers."],
+      ["Micro coupé (muet)", "Éteindre temporairement son micro pour ne pas être entendu."],
+      ["Lien de réunion", "L'adresse qu'on partage pour permettre à quelqu'un de rejoindre la réunion."],
+      ["Fond d'écran virtuel", "Une image qui remplace l'arrière-plan réel derrière toi pendant l'appel."],
+      ["Lever la main", "Un signal virtuel pour demander la parole sans interrompre."],
+      ["Statut de présence", "Un indicateur (disponible, occupé, absent...) visible par les autres."],
+      ["Fichiers partagés", "Les documents mis en commun dans une équipe ou une réunion."],
+      ["Enregistrer la réunion", "Garder une vidéo de la réunion pour la revoir plus tard."],
+    ]
+  },
+  onedrive: {
+    title: "OneDrive (stockage cloud)",
+    intro: "OneDrive est l'espace de stockage en ligne de Microsoft : tes fichiers y sont sauvegardés automatiquement et restent accessibles depuis n'importe quel appareil connecté à ton compte.",
+    items: [
+      ["OneDrive", "Le service de stockage en ligne de Microsoft, lié à ton compte Microsoft."],
+      ["Synchronisation automatique", "La mise à jour automatique de tes fichiers entre l'ordinateur et le cloud."],
+      ["Partager un fichier", "Donner l'accès à un fichier à une autre personne, sans l'envoyer par email."],
+      ["Lien de partage", "L'adresse générée pour permettre à quelqu'un d'ouvrir ton fichier partagé."],
+      ["Dossier partagé", "Un dossier accessible et modifiable par plusieurs personnes."],
+      ["Historique des versions", "La liste des anciennes versions d'un fichier, pour revenir en arrière si besoin."],
+      ["Fichiers à la demande", "Des fichiers visibles dans l'explorateur mais téléchargés seulement quand on les ouvre."],
+      ["Espace de stockage", "La quantité de mémoire disponible sur ton compte OneDrive."],
+      ["Collaboration en temps réel", "Modifier un même document à plusieurs, en même temps."],
+      ["Compte Microsoft", "L'identifiant (email + mot de passe) qui donne accès à OneDrive et aux autres services Microsoft."],
+      ["Corbeille OneDrive", "L'endroit où vont les fichiers supprimés du cloud, avant suppression définitive."],
+      ["Accès hors ligne", "Pouvoir consulter un fichier même sans connexion internet, une fois téléchargé."],
+    ]
+  },
+  whatsapp: {
+    title: "WhatsApp",
+    intro: "WhatsApp est une application de messagerie qui utilise internet (et non le réseau téléphonique classique) pour envoyer des messages, des photos, des messages vocaux et passer des appels gratuitement.",
+    items: [
+      ["Discussion (chat)", "La conversation avec une personne ou un groupe."],
+      ["Message vocal", "Un message audio enregistré et envoyé au lieu d'écrire."],
+      ["Appel WhatsApp", "Un appel téléphonique passé via internet, gratuit avec le wifi."],
+      ["Appel vidéo WhatsApp", "Un appel où on se voit grâce à la caméra, via internet."],
+      ["Statut", "Une photo, vidéo ou texte visible par tes contacts pendant 24 heures."],
+      ["Groupe de discussion", "Une conversation qui réunit plusieurs personnes en même temps."],
+      ["Coche bleue (message vu)", "Le symbole qui indique que ton message a été lu par le destinataire."],
+      ["Message supprimé", "Un message effacé, qui peut laisser une trace \"ce message a été supprimé\"."],
+      ["Partager sa position", "Envoyer l'endroit où tu te trouves sur une carte."],
+      ["Pièce jointe WhatsApp", "Un fichier, une photo ou un document envoyé dans la discussion."],
+      ["WhatsApp Web", "Utiliser WhatsApp depuis un ordinateur, relié à ton téléphone."],
+      ["Sauvegarde des discussions", "Une copie de sécurité de tes conversations, souvent sur le cloud."],
+      ["Bloquer un contact", "Empêcher une personne de t'envoyer des messages ou de t'appeler."],
+    ]
+  },
+  zoom: {
+    title: "Zoom",
+    intro: "Zoom est une application de visioconférence utilisée pour les réunions, cours ou webinaires en ligne, où plusieurs personnes peuvent se voir, s'entendre et partager leur écran en même temps.",
+    items: [
+      ["Réunion Zoom", "Un appel vidéo en ligne organisé sur Zoom."],
+      ["ID de réunion", "Le numéro unique qui identifie une réunion Zoom précise."],
+      ["Mot de passe de réunion", "Un code qui protège l'accès à une réunion Zoom."],
+      ["Salle d'attente", "Un espace où les participants patientent avant que l'hôte les accepte dans la réunion."],
+      ["Salle de sous-groupes", "Des petits groupes séparés créés pendant une réunion, pour discuter en petit comité."],
+      ["Partage d'écran Zoom", "Montrer aux autres participants ce qui s'affiche sur ton écran."],
+      ["Hôte de la réunion", "La personne qui a créé la réunion et qui la contrôle (accepter, exclure, etc.)."],
+      ["Participant", "Toute personne qui a rejoint la réunion."],
+      ["Chat de réunion", "La messagerie écrite disponible pendant l'appel vidéo."],
+      ["Réactions (emoji)", "De petits symboles (pouce levé, applaudissements...) pour réagir sans parler."],
+      ["Fond virtuel Zoom", "Une image qui remplace l'arrière-plan réel derrière toi."],
+      ["Rejoindre par lien", "Cliquer sur une adresse internet pour entrer directement dans la réunion."],
+      ["Vue galerie", "L'affichage qui montre tous les participants en même temps, en grille."],
+    ]
+  },
+  google_drive: {
+    title: "Google Drive",
+    intro: "Google Drive est l'espace de stockage en ligne de Google. Il inclut aussi des outils gratuits pour créer des documents (Docs), des tableurs (Sheets) et des présentations (Slides), directement dans le navigateur.",
+    items: [
+      ["Google Drive", "Le service de stockage en ligne de Google, lié à un compte Gmail."],
+      ["Google Docs", "L'équivalent en ligne de Word, pour écrire des documents texte."],
+      ["Google Sheets", "L'équivalent en ligne d'Excel, pour créer des tableaux et calculs."],
+      ["Google Slides", "L'équivalent en ligne de PowerPoint, pour créer des présentations."],
+      ["Partager un fichier Drive", "Donner accès à un fichier à une autre personne via son email."],
+      ["Accès en lecture", "Permission de seulement consulter un fichier, sans le modifier."],
+      ["Accès en modification", "Permission de modifier directement le contenu d'un fichier."],
+      ["Compte Google", "L'identifiant (souvent une adresse Gmail) qui donne accès à Drive et aux autres services Google."],
+      ["Commentaire", "Une note ajoutée sur un document partagé, sans modifier le texte original."],
+      ["Historique des modifications", "La liste de tous les changements faits sur un document, avec possibilité de revenir en arrière."],
+      ["Drive hors connexion", "Pouvoir consulter certains fichiers même sans internet."],
+      ["Corbeille Drive", "L'endroit où vont les fichiers supprimés, avant suppression définitive."],
+    ]
+  },
+  pdf: {
+    title: "PDF et lecteur PDF",
+    intro: "Le format PDF permet de partager un document qui garde toujours la même mise en page, quel que soit l'appareil qui l'ouvre. C'est le format idéal pour imprimer ou envoyer un document final.",
+    items: [
+      ["Fichier PDF", "Un type de document dont la mise en page reste identique sur tous les appareils."],
+      ["Lecteur PDF", "Une application qui permet d'ouvrir et lire des fichiers PDF (Adobe Reader, aperçu...)."],
+      ["Zoom (agrandir/réduire)", "Changer la taille d'affichage du document à l'écran."],
+      ["Signature électronique", "Une signature ajoutée numériquement sur un PDF, sans l'imprimer."],
+      ["Remplir un formulaire PDF", "Écrire directement dans les champs prévus d'un PDF interactif."],
+      ["Convertir en PDF", "Transformer un autre type de fichier (Word, image...) en PDF."],
+      ["Fusionner des PDF", "Regrouper plusieurs fichiers PDF en un seul document."],
+      ["Extraire une page", "Séparer une ou plusieurs pages d'un PDF pour en faire un nouveau fichier."],
+      ["Protéger par mot de passe", "Ajouter un code pour empêcher l'ouverture du PDF par d'autres personnes."],
+      ["Annoter un PDF", "Ajouter des notes, commentaires ou dessins sur un PDF sans changer le texte original."],
+      ["Surligner du texte", "Mettre en couleur un passage important dans un PDF."],
+      ["Compresser un PDF", "Réduire la taille du fichier pour l'envoyer plus facilement."],
+    ]
+  },
+  chrome: {
+    title: "Google Chrome",
+    intro: "Chrome est le navigateur internet de Google, l'un des plus utilisés au monde. Il permet de se connecter avec un compte Google pour retrouver ses favoris et mots de passe sur tous ses appareils.",
+    items: [
+      ["Profil Chrome", "Un espace personnel qui garde tes favoris, mots de passe et historique liés à ton compte Google."],
+      ["Extension Chrome", "Un petit programme ajouté au navigateur pour lui donner de nouvelles fonctions (bloqueur de pub, traducteur...)."],
+      ["Onglet épinglé", "Un onglet réduit et fixé sur le côté, pour le retrouver facilement."],
+      ["Gestionnaire de mots de passe", "L'outil de Chrome qui enregistre et propose tes mots de passe automatiquement."],
+      ["Mode invité", "Une navigation temporaire qui ne garde aucun historique ni mot de passe après la fermeture."],
+      ["Synchronisation Chrome", "Le fait de retrouver les mêmes favoris et onglets sur tous tes appareils connectés."],
+      ["Traduction automatique", "La fonction qui traduit une page web dans ta langue en un clic."],
+      ["Téléchargements", "La liste des fichiers récupérés depuis internet, accessible via le navigateur."],
+      ["Effacer les données de navigation", "Supprimer l'historique, les cookies et le cache du navigateur."],
+      ["Onglet en veille", "Un onglet mis en pause automatiquement pour économiser la mémoire de l'ordinateur."],
+    ]
+  },
+  edge: {
+    title: "Microsoft Edge",
+    intro: "Edge est le navigateur internet développé par Microsoft, installé par défaut sur Windows. Il propose des outils intégrés comme la lecture immersive ou les Collections pour organiser des recherches.",
+    items: [
+      ["Mode lecture immersive", "Un affichage simplifié d'une page web, sans publicité, pour lire plus confortablement."],
+      ["Collections", "Un outil pour regrouper des liens, images et notes autour d'un même sujet (ex : un voyage)."],
+      ["Favoris synchronisés", "Les sites enregistrés, retrouvables sur tous tes appareils connectés au même compte."],
+      ["Copilot (assistant intégré)", "Un assistant intelligent intégré au navigateur pour répondre à des questions ou résumer une page."],
+      ["Onglets verticaux", "Une disposition qui affiche les onglets ouverts sur le côté au lieu du haut de l'écran."],
+      ["Contrôle parental", "Des réglages qui limitent les sites accessibles pour un enfant."],
+      ["Mode enfant (kids mode)", "Une navigation simplifiée et sécurisée, adaptée aux plus jeunes."],
+      ["Économiseur de performances", "Une option qui réduit la consommation de mémoire et de batterie du navigateur."],
+      ["Épingler un site à la barre des tâches", "Créer un raccourci direct vers un site, comme une application."],
+    ]
+  },
+  gmail: {
+    title: "Gmail",
+    intro: "Gmail est le service de messagerie de Google. Il propose un tri automatique intelligent des emails et une très grande capacité de stockage gratuite pour les pièces jointes.",
+    items: [
+      ["Libellé (label)", "Une étiquette qu'on applique à un email pour le classer, un peu comme un dossier flexible."],
+      ["Filtre Gmail", "Une règle automatique qui trie ou classe les emails selon des critères (expéditeur, mot-clé...)."],
+      ["Corbeille Gmail", "L'endroit où vont les emails supprimés, avant suppression définitive au bout de 30 jours."],
+      ["Spam / courrier indésirable", "Le dossier où Gmail range automatiquement les emails suspects ou publicitaires."],
+      ["Pièce jointe Gmail", "Un fichier ajouté à un email, avec une limite de taille (25 Mo en général)."],
+      ["Gmail hors connexion", "Pouvoir lire et écrire des emails même sans internet, synchronisés plus tard."],
+      ["Réponse suggérée", "Des réponses courtes proposées automatiquement par Gmail selon le contenu du message."],
+      ["Boîte de réception prioritaire", "Un tri qui met en avant les emails importants en premier."],
+      ["Confidentiel (mode confidentiel)", "Un mode qui empêche le transfert, la copie ou l'impression d'un email envoyé."],
+      ["Annuler l'envoi", "Une fonction qui permet de rattraper un email juste après l'avoir envoyé par erreur."],
+    ]
+  },
+  google_meet: {
+    title: "Google Meet",
+    intro: "Google Meet est l'outil de visioconférence de Google, souvent utilisé avec un compte Gmail pour organiser des réunions en ligne directement depuis le navigateur, sans installation.",
+    items: [
+      ["Lien de réunion Meet", "L'adresse internet qu'on partage pour rejoindre une visioconférence."],
+      ["Salle d'attente Meet", "Un espace où les participants patientent avant d'être acceptés dans la réunion."],
+      ["Sous-titres automatiques", "Une transcription du texte parlé qui s'affiche en direct à l'écran."],
+      ["Arrière-plan flouté", "Un effet qui rend flou ce qui se trouve derrière toi, sans le remplacer complètement."],
+      ["Lever la main (Meet)", "Un signal virtuel pour demander la parole sans interrompre."],
+      ["Partager l'écran (Meet)", "Montrer aux autres participants ce qui s'affiche sur ton écran."],
+      ["Enregistrer une réunion Meet", "Garder une vidéo de la réunion, disponible ensuite sur Google Drive."],
+      ["Réactions Meet", "De petits emojis qu'on peut envoyer pendant l'appel pour réagir sans parler."],
+      ["Calendrier Google lié", "La possibilité de créer une réunion Meet directement depuis un événement Google Agenda."],
+    ]
+  },
+  google_photos: {
+    title: "Google Photos",
+    intro: "Google Photos sauvegarde automatiquement tes photos et vidéos en ligne, les organise par date et lieu, et permet même de retrouver une photo en cherchant simplement ce qu'elle contient.",
+    items: [
+      ["Sauvegarde automatique", "L'envoi automatique de tes photos vers le cloud dès qu'elles sont prises."],
+      ["Album photo", "Un regroupement de photos choisies autour d'un thème ou événement."],
+      ["Recherche par contenu", "Trouver une photo en tapant ce qu'elle montre (ex : \"plage\", \"chien\"), sans l'avoir nommée ainsi."],
+      ["Partager un album", "Donner accès à un ensemble de photos à d'autres personnes."],
+      ["Espace de stockage Google", "La mémoire disponible en ligne, partagée entre Gmail, Drive et Photos."],
+      ["Mémoires", "Des résumés automatiques de photos anciennes proposés par l'application."],
+      ["Retouche automatique", "Des suggestions d'amélioration (luminosité, recadrage) proposées sur une photo."],
+      ["Supprimer et libérer de l'espace", "Effacer les photos déjà sauvegardées de l'appareil pour gagner de la mémoire locale."],
+      ["Reconnaissance de visages", "La fonction qui regroupe automatiquement les photos où apparaît une même personne."],
+    ]
+  },
+  vlc: {
+    title: "VLC Media Player",
+    intro: "VLC est un lecteur multimédia gratuit capable de lire presque tous les formats de vidéo et de musique, même ceux que d'autres lecteurs ne reconnaissent pas.",
+    items: [
+      ["Lecteur multimédia", "Un logiciel qui permet de lire des vidéos ou de la musique sur l'ordinateur."],
+      ["Liste de lecture (playlist)", "Une suite de fichiers audio ou vidéo à lire les uns après les autres."],
+      ["Vitesse de lecture", "Le réglage pour accélérer ou ralentir la lecture d'une vidéo."],
+      ["Sous-titres", "Un texte affiché en bas de l'écran qui traduit ou retranscrit les dialogues."],
+      ["Format de fichier", "Le type de vidéo ou d'audio (MP4, AVI, MP3...) que le lecteur doit reconnaître."],
+      ["Capture d'écran vidéo", "Enregistrer une image fixe d'un moment précis dans la vidéo."],
+      ["Convertir un fichier (VLC)", "Transformer une vidéo ou un audio d'un format à un autre avec VLC."],
+      ["Streaming réseau", "Lire une vidéo directement depuis une adresse internet, sans la télécharger entièrement."],
+      ["Égaliseur audio", "Un réglage qui ajuste les basses et aigus du son."],
+    ]
+  },
+  compression: {
+    title: "Compression de fichiers (WinRAR / 7-Zip)",
+    intro: "Ces logiciels permettent de réduire la taille d'un ou plusieurs fichiers en les regroupant dans une seule \"archive\", plus facile à envoyer ou à stocker.",
+    items: [
+      ["Archive", "Un fichier unique qui regroupe et compresse plusieurs fichiers ou dossiers ensemble."],
+      ["Compresser (créer une archive)", "Réduire la taille des fichiers en les regroupant dans une archive (ZIP, RAR, 7z)."],
+      ["Extraire (décompresser)", "Récupérer les fichiers originaux à partir d'une archive compressée."],
+      ["Format ZIP", "Le format d'archive le plus courant, reconnu par la majorité des systèmes."],
+      ["Format RAR", "Un format d'archive créé par WinRAR, souvent plus compressé que le ZIP."],
+      ["Format 7z", "Le format d'archive du logiciel gratuit 7-Zip, réputé pour un très bon taux de compression."],
+      ["Protéger une archive par mot de passe", "Ajouter un code pour empêcher l'ouverture de l'archive par d'autres."],
+      ["Taux de compression", "Le pourcentage de réduction de taille obtenu après compression."],
+      ["Extraire ici", "Décompresser une archive directement dans le dossier où elle se trouve."],
+    ]
+  },
+  canva: {
+    title: "Canva",
+    intro: "Canva est un outil en ligne gratuit et facile à utiliser pour créer des visuels (affiches, publications réseaux sociaux, CV...) grâce à des modèles prêts à personnaliser, sans compétence en design.",
+    items: [
+      ["Modèle (template)", "Un design déjà prêt qu'on peut personnaliser avec son propre texte et ses images."],
+      ["Éditeur en ligne", "L'interface de Canva utilisable directement dans le navigateur, sans installation."],
+      ["Élément graphique", "Une forme, icône ou illustration qu'on peut ajouter à un design."],
+      ["Kit de marque", "Un ensemble de couleurs, polices et logo qu'on réutilise dans tous ses designs."],
+      ["Exporter en image/PDF", "Télécharger le design terminé dans un format utilisable (PNG, JPG, PDF)."],
+      ["Redimensionner un design", "Adapter automatiquement un même visuel à différents formats (story, affiche...)."],
+      ["Calque", "Chaque élément (texte, image, forme) empilé les uns sur les autres dans le design."],
+      ["Arrière-plan (fond)", "La couleur ou l'image qui sert de base à tout le design."],
+      ["Bibliothèque Canva", "L'ensemble des images, icônes et polices disponibles gratuitement dans l'outil."],
+    ]
+  },
+  code_editors: {
+    title: "Éditeurs de texte et de code (Notepad++ / VS Code)",
+    intro: "Ces logiciels servent à écrire du texte brut ou du code informatique, avec des outils qui aident à repérer les erreurs et à organiser un projet, contrairement à Word qui est fait pour des documents mis en forme.",
+    items: [
+      ["Éditeur de texte", "Un logiciel pour écrire du texte simple, sans mise en forme (contrairement à Word)."],
+      ["Éditeur de code", "Un logiciel conçu pour écrire et organiser du code informatique (comme Visual Studio Code)."],
+      ["Coloration syntaxique", "Les couleurs automatiques qui distinguent les différentes parties du code, pour le lire plus facilement."],
+      ["Numéro de ligne", "Le chiffre affiché à gauche de chaque ligne, utile pour repérer une erreur précise."],
+      ["Extension (VS Code)", "Un module ajouté à l'éditeur pour lui donner de nouvelles fonctions."],
+      ["Terminal intégré", "Une fenêtre de commandes directement accessible dans l'éditeur, sans ouvrir une autre application."],
+      ["Rechercher-remplacer", "Un outil pour trouver un mot dans tout le texte et le remplacer automatiquement."],
+      ["Encodage de fichier", "Le format qui définit comment les caractères (lettres, accents) sont enregistrés dans le fichier."],
+      ["Dossier de projet", "L'ensemble des fichiers ouverts ensemble dans l'éditeur pour travailler sur un même projet."],
+    ]
   }
 };
 </script>
@@ -520,6 +806,70 @@ const SCHEMAS = {
     <text x="195" y="96" text-anchor="middle" ${SVG_TEXT}>marrer</text>
     <path d="M240 85 h30" ${SVG_STYLE}/>
     <text x="270" y="90" ${SVG_TEXT} fill="#2F4F3E" font-weight="bold" font-size="16">✓</text>
+  </svg>`,
+  chrome: `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="150" cy="85" r="60" fill="#fff" stroke="#2E1A4D" stroke-width="3"/>
+    <path d="M150 25 a60 60 0 0 1 52 30 h-60 a30 30 0 0 0 -26 15z" fill="#E85B4D"/>
+    <path d="M202 55 a60 60 0 0 1 -26 75 l-30 -52 a30 30 0 0 0 30 -17z" fill="#F6C453"/>
+    <path d="M176 130 a60 60 0 0 1 -78 -45 l52 -30 a30 30 0 0 0 26 45z" fill="#5FAE87"/>
+    <circle cx="150" cy="85" r="22" fill="#3B6FE0" stroke="#2E1A4D" stroke-width="3"/>
+    <text x="150" y="150" text-anchor="middle" ${SVG_TEXT} font-weight="bold">Navigateur Chrome</text>
+  </svg>`,
+  edge: `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+    <path d="M60 100 a90 60 0 1 1 120 45 a70 45 0 0 0 -55 -70 a50 50 0 0 1 -65 25z" fill="#3B6FE0" stroke="#2E1A4D" stroke-width="3"/>
+    <path d="M90 55 a70 70 0 0 1 130 40 a60 55 0 0 0 -95 -30 a45 45 0 0 1 -35 -10z" fill="#5FAE87" stroke="#2E1A4D" stroke-width="3"/>
+    <text x="150" y="150" text-anchor="middle" ${SVG_TEXT} font-weight="bold">Navigateur Edge</text>
+  </svg>`,
+  gmail: `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+    <rect x="50" y="35" width="200" height="100" rx="6" ${SVG_STYLE} fill="#fff"/>
+    <path d="M50 41 l100 65 l100 -65" fill="none" stroke="#E85B4D" stroke-width="6"/>
+    <path d="M50 35 v20 l50 33" fill="#F6C453"/>
+    <path d="M250 35 v20 l-50 33" fill="#5FAE87"/>
+    <text x="150" y="155" text-anchor="middle" ${SVG_TEXT} font-weight="bold">Boîte de réception Gmail</text>
+  </svg>`,
+  google_meet: `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+    <rect x="30" y="35" width="180" height="100" rx="6" ${SVG_STYLE} fill="#AEE6E6"/>
+    <path d="M210 65 l45 -25 v90 l-45 -25 z" ${SVG_STYLE} fill="#5FAE87"/>
+    <circle cx="90" cy="75" r="16" fill="#F6C453" stroke="#2E1A4D" stroke-width="2"/>
+    <circle cx="150" cy="75" r="16" fill="#F2A65A" stroke="#2E1A4D" stroke-width="2"/>
+    <rect x="60" y="100" width="120" height="18" rx="9" fill="#fff" stroke="#2E1A4D" stroke-width="2"/>
+    <text x="150" y="160" text-anchor="middle" ${SVG_TEXT} font-weight="bold">Réunion Google Meet</text>
+  </svg>`,
+  google_photos: `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="150" cy="85" r="18" fill="#3B6FE0"/>
+    <path d="M150 85 l-38 -22 a40 40 0 0 1 38 -22z" fill="#E85B4D"/>
+    <path d="M150 85 l38 -22 a40 40 0 0 1 0 44z" fill="#F6C453"/>
+    <path d="M150 85 l38 22 a40 40 0 0 1 -76 0z" fill="#5FAE87"/>
+    <path d="M150 85 l-38 22 a40 40 0 0 1 0 -44z" fill="#F2A65A"/>
+    <text x="150" y="150" text-anchor="middle" ${SVG_TEXT} font-weight="bold">Google Photos</text>
+  </svg>`,
+  vlc: `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+    <path d="M150 20 l45 110 h-90 z" fill="#F2A65A" stroke="#2E1A4D" stroke-width="3"/>
+    <rect x="128" y="95" width="44" height="14" fill="#fff" stroke="#2E1A4D" stroke-width="2"/>
+    <path d="M138 130 l16 -14 l16 14 z" fill="#2E1A4D"/>
+    <text x="150" y="160" text-anchor="middle" ${SVG_TEXT} font-weight="bold">Lecteur VLC</text>
+  </svg>`,
+  compression: `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+    <path d="M60 45 h100 l14 18 h66 v70 h-180 z" ${SVG_STYLE} fill="#F6C453"/>
+    <rect x="140" y="45" width="14" height="88" fill="#2E1A4D" opacity="0.5"/>
+    <text x="150" y="150" text-anchor="middle" ${SVG_TEXT} font-weight="bold">Archive compressée (.zip)</text>
+    <path d="M255 60 l20 -10 v90 l-20 -10 z" fill="#5FAE87" stroke="#2E1A4D" stroke-width="2"/>
+  </svg>`,
+  canva: `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+    <rect x="60" y="30" width="180" height="110" rx="6" ${SVG_STYLE} fill="#fff"/>
+    <circle cx="100" cy="70" r="18" fill="#3B6FE0"/>
+    <rect x="130" y="55" width="80" height="14" rx="4" fill="#F6C453"/>
+    <rect x="130" y="78" width="60" height="10" rx="4" fill="#5FAE87"/>
+    <path d="M80 120 l30 -25 l25 20 l40 -35 l35 40 z" fill="#F2A65A" opacity="0.8"/>
+    <text x="150" y="158" text-anchor="middle" ${SVG_TEXT} font-weight="bold">Design Canva</text>
+  </svg>`,
+  code_editors: `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+    <rect x="40" y="25" width="220" height="115" rx="6" fill="#2E1A4D" stroke="#2E1A4D" stroke-width="3"/>
+    <text x="90" y="80" text-anchor="middle" font-size="30" fill="#5FAE87" font-family="monospace">&lt;/&gt;</text>
+    <rect x="150" y="55" width="80" height="10" rx="3" fill="#F6C453"/>
+    <rect x="150" y="75" width="60" height="10" rx="3" fill="#AEE6E6"/>
+    <rect x="150" y="95" width="70" height="10" rx="3" fill="#F2A65A"/>
+    <text x="150" y="158" text-anchor="middle" ${SVG_TEXT} font-weight="bold">Éditeur de code</text>
   </svg>`,
 };
 
