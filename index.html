@@ -706,6 +706,22 @@ const CATEGORIES = Object.keys(CATEGORIES_RAW).map((id) => ({
 const ALL_ITEMS = CATEGORIES.flatMap((c) => c.items.map((it) => ({ ...it, cat: c.id })));
 
 // --------------------------------------------------------------------------
+// Regroupement des catégories par grand thème, pour une accueil plus lisible
+// --------------------------------------------------------------------------
+const SECTIONS = [
+  { title: "Les fondamentaux", ids: ["bases", "bureau", "fichiers", "clavier"] },
+  { title: "Bureautique (Office)", ids: ["word", "excel", "powerpoint", "pdf"] },
+  { title: "Communication Microsoft", ids: ["outlook", "teams", "onedrive", "email"] },
+  { title: "Navigateurs internet", ids: ["internet", "chrome", "edge"] },
+  { title: "Univers Google", ids: ["gmail", "google_drive", "google_meet", "google_photos"] },
+  { title: "Messagerie et visio", ids: ["whatsapp", "zoom"] },
+  { title: "Sécurité et maintenance", ids: ["securite", "stockage", "depannage"] },
+  { title: "Autres logiciels utiles", ids: ["vlc", "compression", "canva", "code_editors"] },
+];
+
+function categoryById(id) { return CATEGORIES.find((c) => c.id === id); }
+
+// --------------------------------------------------------------------------
 // SCHÉMAS — petits dessins vectoriels (SVG) pour illustrer chaque catégorie.
 // Dessinés à la main en code, donc pas besoin d'internet pour les afficher.
 // --------------------------------------------------------------------------
@@ -964,6 +980,40 @@ function stampNode(catId) {
   const pct = Math.round((stats.correct / stats.attempts) * 100);
   return el("div", { class: "stamp" + (pct < 70 ? " low" : ""), text: pct + "%" });
 }
+function globalStats() {
+  const started = Object.keys(progress).filter((k) => progress[k].attempts > 0);
+  if (started.length === 0) return null;
+  const totalCorrect = started.reduce((s, k) => s + progress[k].correct, 0);
+  const totalAttempts = started.reduce((s, k) => s + progress[k].attempts, 0);
+  const avg = Math.round((totalCorrect / totalAttempts) * 100);
+  return { started: started.length, avg };
+}
+
+// --------------------------------------------------------------------------
+// Favoris (termes enregistrés pour révision)
+// --------------------------------------------------------------------------
+const FAVORITES_KEY = "carnet-info-v1-favorites";
+let favorites = {};
+
+function favKey(catId, term) { return catId + "|" + term; }
+
+async function loadFavorites() {
+  try {
+    const res = await window.storage.get(FAVORITES_KEY);
+    favorites = res ? JSON.parse(res.value) : {};
+  } catch (e) { favorites = {}; }
+}
+async function saveFavorites() {
+  try { await window.storage.set(FAVORITES_KEY, JSON.stringify(favorites)); } catch (e) {}
+}
+function isFavorite(catId, term) { return !!favorites[favKey(catId, term)]; }
+function toggleFavorite(catId, item) {
+  const k = favKey(catId, item.term);
+  if (favorites[k]) delete favorites[k];
+  else favorites[k] = { catId, term: item.term, def: item.def };
+  saveFavorites();
+}
+function favoritesList() { return Object.values(favorites); }
 
 // --------------------------------------------------------------------------
 // Navigation
@@ -986,6 +1036,7 @@ function render() {
   else if (state.screen === "flash") wrap.appendChild(renderFlashcards(state.catId));
   else if (state.screen === "quiz") wrap.appendChild(renderQuiz(state.catId));
   else if (state.screen === "guides") wrap.appendChild(renderGuides());
+  else if (state.screen === "favoris") wrap.appendChild(renderFavoris());
   frame.appendChild(wrap);
   root.appendChild(frame);
 }
@@ -1007,6 +1058,14 @@ function renderHome() {
   const c = el("div", { style: "padding:24px 20px 14px 58px;" });
   c.appendChild(el("div", { class: "hand", style: "font-size:26px;font-weight:700;color:var(--chalk);transform:rotate(-1.5deg);", text: "Mon carnet d'informatique" }));
   c.appendChild(el("div", { style: "font-size:13px;color:var(--chalk-muted);margin-top:4px;", text: `${ALL_ITEMS.length}+ notions expliquées simplement — Word, fichiers, internet, sécurité...` }));
+
+  const gStats = globalStats();
+  if (gStats) {
+    c.appendChild(el("div", {
+      style: "font-size:12.5px;color:var(--accent-yellow);margin-top:6px;font-weight:600;",
+      text: `📊 ${gStats.started}/${CATEGORIES.length} catégories commencées · score moyen : ${gStats.avg}%`
+    }));
+  }
 
   const searchInput = el("input", { type: "text", placeholder: "Chercher une notion (ex : copier, mot de passe...)", style: "margin-top:12px;" });
   searchInput.value = state.search;
@@ -1033,37 +1092,52 @@ function renderHome() {
   const actions = el("div", { style: "padding:10px 0 0;display:flex;gap:8px;flex-wrap:wrap;" });
   const guidesBtn = el("button", { class: "primary-btn", style: "font-size:13.5px;padding:9px 14px;", text: "📋 Guides pas à pas" });
   guidesBtn.addEventListener("click", () => navigate("guides"));
+  const favBtn = el("button", { class: "ghost-btn", text: `★ Favoris (${favoritesList().length})` });
+  favBtn.addEventListener("click", () => navigate("favoris"));
   const quizAllBtn = el("button", { class: "ghost-btn", text: "Quiz général (tout mélangé)" });
   quizAllBtn.addEventListener("click", () => navigate("quiz", "__all__"));
   actions.appendChild(guidesBtn);
+  actions.appendChild(favBtn);
   actions.appendChild(quizAllBtn);
   c.appendChild(actions);
 
   const wrapper = el("div", {});
   wrapper.appendChild(c);
 
-  const list = el("div", { style: "border-top:1px dashed rgba(46,26,77,0.25);max-height:380px;overflow-y:auto;" });
-  CATEGORIES.forEach((cat, i) => {
-    const row = el("div", { class: "cat-row" });
-    const header = el("div", { class: "tab-btn" });
-    header.appendChild(el("span", { class: "hand", style: "color:var(--accent-yellow);font-weight:700;font-size:14px;", text: String(i + 1).padStart(2, "0") }));
-    const info = el("div", {});
-    info.appendChild(el("div", { text: cat.title }));
-    info.appendChild(el("div", { style: "font-weight:400;font-size:12px;color:var(--chalk-muted);", text: cat.items.length + " notions" }));
-    header.appendChild(info);
-    row.appendChild(header);
+  const list = el("div", { style: "border-top:1px dashed rgba(244,237,224,0.2);max-height:400px;overflow-y:auto;" });
+  let counter = 1;
+  SECTIONS.forEach((section) => {
+    const sectionHeader = el("div", {
+      class: "hand",
+      style: "padding:14px 20px 6px 58px;font-size:13.5px;font-weight:700;color:var(--accent-teal);"
+    , text: section.title });
+    list.appendChild(sectionHeader);
 
-    const actionsRow = el("div", { class: "cat-actions" });
-    const fichesBtn = el("button", { class: "primary-btn", style: "padding:7px 12px;font-size:13px;", text: "Fiches" });
-    fichesBtn.addEventListener("click", () => navigate("flash", cat.id));
-    const quizBtn = el("button", { class: "ghost-btn", text: "Quiz" });
-    quizBtn.addEventListener("click", () => navigate("quiz", cat.id));
-    actionsRow.appendChild(fichesBtn);
-    actionsRow.appendChild(quizBtn);
-    const stamp = stampNode(cat.id);
-    if (stamp) actionsRow.appendChild(stamp);
-    row.appendChild(actionsRow);
-    list.appendChild(row);
+    section.ids.forEach((catId) => {
+      const cat = categoryById(catId);
+      if (!cat) return;
+      const i = counter++;
+      const row = el("div", { class: "cat-row" });
+      const header = el("div", { class: "tab-btn" });
+      header.appendChild(el("span", { class: "hand", style: "color:var(--accent-yellow);font-weight:700;font-size:14px;", text: String(i).padStart(2, "0") }));
+      const info = el("div", {});
+      info.appendChild(el("div", { text: cat.title }));
+      info.appendChild(el("div", { style: "font-weight:400;font-size:12px;color:var(--chalk-muted);", text: cat.items.length + " notions" }));
+      header.appendChild(info);
+      row.appendChild(header);
+
+      const actionsRow = el("div", { class: "cat-actions" });
+      const fichesBtn = el("button", { class: "primary-btn", style: "padding:7px 12px;font-size:13px;", text: "Fiches" });
+      fichesBtn.addEventListener("click", () => navigate("flash", cat.id));
+      const quizBtn = el("button", { class: "ghost-btn", text: "Quiz" });
+      quizBtn.addEventListener("click", () => navigate("quiz", cat.id));
+      actionsRow.appendChild(fichesBtn);
+      actionsRow.appendChild(quizBtn);
+      const stamp = stampNode(cat.id);
+      if (stamp) actionsRow.appendChild(stamp);
+      row.appendChild(actionsRow);
+      list.appendChild(row);
+    });
   });
   wrapper.appendChild(list);
 
@@ -1115,11 +1189,17 @@ function renderFlashcards(catId) {
 
   function updateCard() {
     const item = category.items[idx];
-    counter.textContent = `Fiche ${idx + 1} / ${category.items.length} — touche la carte pour retourner`;
+    const isFav = isFavorite(catId, item.term);
+    counter.innerHTML = `Fiche ${idx + 1} / ${category.items.length} — touche la carte pour retourner`;
+    
     front.innerHTML = "";
     const row = el("div", { style: "display:flex;align-items:center;gap:10px;justify-content:center;" });
     row.appendChild(el("div", { style: "font-size:19px;font-weight:700;color:var(--ink);", text: item.term }));
     row.appendChild(speakBtn(item.term));
+    const starBtn = el("button", { class: "speak-btn", style: "background:transparent;border:none;width:auto;height:auto;box-shadow:none;font-size:20px;", text: isFav ? "★" : "☆" });
+    starBtn.style.color = isFav ? "var(--accent-yellow)" : "var(--chalk-muted)";
+    starBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleFavorite(catId, item); updateCard(); });
+    row.appendChild(starBtn);
     front.appendChild(row);
     front.appendChild(el("div", { style: "font-size:12px;color:#7a7365;margin-top:10px;", text: "touche pour voir l'explication" }));
     back.innerHTML = "";
@@ -1255,10 +1335,49 @@ function renderGuides() {
 }
 
 // --------------------------------------------------------------------------
+// Écran Favoris
+// --------------------------------------------------------------------------
+function renderFavoris() {
+  const c = el("div", { class: "ruled", style: "padding:20px 20px 24px 58px;min-height:660px;" });
+  c.appendChild(topBar("Mes favoris (★)", () => navigate("home")));
+
+  const favs = favoritesList();
+  if (favs.length === 0) {
+    c.appendChild(el("div", { style: "text-align:center;padding:40px 20px;color:var(--chalk-muted);font-size:14px;", text: "Aucun favori pour le moment. Appuie sur ★ sur une fiche pour l'ajouter ici." }));
+    return c;
+  }
+
+  c.appendChild(el("div", { style: "font-size:12.5px;color:var(--chalk-muted);margin-bottom:14px;", text: `${favs.length} terme${favs.length > 1 ? 's' : ''} enregistré${favs.length > 1 ? 's' : ''}` }));
+
+  const list = el("div", { style: "max-height:500px;overflow-y:auto;" });
+  favs.forEach((fav) => {
+    const card = el("div", { class: "step-card" });
+    const header = el("div", { style: "display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;" });
+    header.appendChild(el("div", { style: "font-weight:700;color:var(--ink);font-size:14px;", text: fav.term }));
+    const rmBtn = el("button", { class: "speak-btn", style: "background:transparent;border:none;width:auto;height:auto;box-shadow:none;font-size:18px;color:var(--danger);", text: "✕" });
+    rmBtn.addEventListener("click", () => { delete favorites[favKey(fav.catId, fav.term)]; saveFavorites(); navigate("favoris"); });
+    header.appendChild(rmBtn);
+    card.appendChild(header);
+
+    card.appendChild(el("div", { style: "font-size:13px;color:var(--ink);line-height:1.5;margin-bottom:8px;", text: fav.def }));
+    const speakRow = el("div", { style: "display:flex;gap:8px;" });
+    const spk = speakBtn(fav.term);
+    speakRow.appendChild(spk);
+    speakRow.appendChild(el("span", { style: "font-size:11px;color:var(--chalk-muted);", text: `${fav.catId}` }));
+    card.appendChild(speakRow);
+    list.appendChild(card);
+  });
+  c.appendChild(list);
+
+  return c;
+}
+
+// --------------------------------------------------------------------------
 // Démarrage
 // --------------------------------------------------------------------------
 (async function init() {
   await loadProgress();
+  await loadFavorites();
   render();
 })();
 </script>
